@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack Pro | Student Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">EduTrack <span>Pro.</span></div>
+        <p class="tagline">STUDENT MANAGEMENT SYSTEM</p>
+
+        <p class="nav-title">MAIN MENU</p>
+
+        <a class="nav-link {% if page == 'Add Student' %}active{% endif %}" href="/add-student">＋ &nbsp; Add Student</a>
+        <a class="nav-link {% if page == 'Dashboard' %}active{% endif %}" href="/">▦ &nbsp; Dashboard</a>
+        <a class="nav-link {% if page == 'Graphical Analysis' %}active{% endif %}" href="/analytics">📊 &nbsp; Graphical Analysis</a>
+        <a class="nav-link {% if page == 'Students' %}active{% endif %}" href="/students">♙ &nbsp; Students</a>
+        <a class="nav-link {% if page == 'Attendance' %}active{% endif %}" href="/attendance">◷ &nbsp; Attendance</a>
+        <a class="nav-link {% if page == 'Exam Schedule' %}active{% endif %}" href="/exam-schedule">📅 &nbsp; Exam Schedule</a>
+        <a class="nav-link {% if page == 'Rankings' %}active{% endif %}" href="/rankings">🏆 &nbsp; Rankings</a>
+        <a class="nav-link {% if page == 'Subject Toppers' %}active{% endif %}" href="/toppers">⭐ &nbsp; Subject Toppers</a>
+        <a class="nav-link {% if page == 'Results' %}active{% endif %}" href="/results">▤ &nbsp; Results</a>
+
+        <p class="nav-title">PROJECT</p>
+        <a class="nav-link" href="/analytics">● &nbsp; Graphical Analysis</a>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>{{ page }}</h1>
+                <p>Student Attendance, Exam Timetable &amp; Result Management</p>
+            </div>
+            <div class="profile">🎓 &nbsp; Admin Dashboard</div>
+        </header>
+
+        {% if page == "Dashboard" %}
+
+        <section class="welcome">
+            <h2>Welcome to EduTrack Pro 👋</h2>
+            <p>Manage student records, monitor attendance, publish official exam timetables, and track academic performance in one place.</p>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🎓</div>
+                <p>Total Students</p>
+                <h2>{{ total_students }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <p>Class Average</p>
+                <h2>{{ average_percentage }}%</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <p>Attendance Defaulters</p>
+                <h2>{{ total_defaulters }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <p>Upcoming Exams</p>
+                <h2>{{ upcoming_exams_count }}</h2>
+            </div>
+        </section>
+
+        {% if next_exam %}
+        <section class="panel exam-alert-banner">
+            <div>
+                <span class="notice-badge">OFFICIAL EXAM NOTICE</span>
+                <h3 style="margin-top:8px;">Next Scheduled Exam: {{ next_exam.subject }} ({{ next_exam.subject_code }})</h3>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">
+                    <strong>Date:</strong> {{ next_exam.exam_date }} ({{ next_exam.day }}) &nbsp;|&nbsp;
+                    <strong>Time:</strong> {{ next_exam.time_slot }} &nbsp;|&nbsp;
+                    <strong>Venue:</strong> {{ next_exam.room }} ({{ next_exam.department }} Sem-{{ next_exam.semester }})
+                </p>
+            </div>
+            <a href="/exam-schedule" class="action-edit" style="padding: 10px 16px;">View Full Schedule →</a>
+        </section>
+        {% endif %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Student Performance Overview</h3>
+                <span>Academic summary</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for student in results %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.total|round(0)|int }}/{{ student.maximum|round(0)|int }}</td>
+                            <td>{{ student.percentage|round(2) }}%</td>
+                            <td>
+                                {% if student.failed %}
+                                    <span class="status fail">Failed</span>
+                                {% else %}
+                                    <span class="status pass">Passed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5">No student records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Graphical Analysis" %}
+
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🎓</div>
+                <p>Tracked Students</p>
+                <h2>{{ tracker_records|length }}</h2>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <p>Class Avg Marks</p>
+                <h2>{{ avg_class_marks }}%</h2>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🕒</div>
+                <p>Class Avg Attendance</p>
+                <h2>{{ avg_class_attendance }}%</h2>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <p>Attendance Cutoff</p>
+                <h2>{{ min_attendance }}%</h2>
+            </div>
+        </section>
+
+        <section class="panel tracker-3d-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Student Attendance and Performance Tracker</h3>
+                    <span>Data from students.csv · Hover or click any bar for student details</span>
+                </div>
+                <div class="tracker-controls">
+                    <button type="button" class="filter-chip active" data-tracker-filter="all" onclick="setTrackerFilter('all', this)">All Students</button>
+                    <button type="button" class="filter-chip" data-tracker-filter="defaulters" onclick="setTrackerFilter('defaulters', this)">Defaulters (&lt;75%)</button>
+                    <button type="button" class="filter-chip" data-tracker-filter="top" onclick="setTrackerFilter('top', this)">Top Performers</button>
+                    <button type="button" class="add-button" onclick="toggleMatplotlibView()">Toggle Matplotlib PNG</button>
+                </div>
+            </div>
+
+            <div class="tracker-legend">
+                <span><i class="swatch marks-swatch"></i> Average Marks</span>
+                <span><i class="swatch att-swatch"></i> Attendance %</span>
+                <span class="threshold-tag">75% Threshold Line</span>
+            </div>
+
+            <div class="stage-3d-viewport" id="stage3dViewport">
+                <div class="stage-3d-inner" id="stage3dInner">
+                    <div class="threshold-line-3d" style="bottom: calc(28px + (75 / 115) * 230px);">
+                        <span>75% Min Attendance</span>
+                    </div>
+                    <div class="bars-3d-row" id="bars3dRow"></div>
+                </div>
+            </div>
+
+            <div class="tracker-inspector" id="trackerInspector">
+                Hover or click any student bar to view detailed metrics.
+            </div>
+
+            <div id="matplotlibGraphBox" class="mpl-graph-box" style="display: none;">
+                <h4>Saved Matplotlib Graph (<code>results/student_performance_graph.png</code>)</h4>
+                {% if graph_available %}
+                    <img id="matplotlibGraphImg" src="/results-files/student_performance_graph.png?v={{ graph_version }}" alt="Student Performance Graph">
+                {% else %}
+                    <p style="color: var(--muted); font-size: 13px; margin-top: 8px;">
+                        Add a student record or run <code>python3 analysis.py</code> to generate <code>results/student_performance_graph.png</code>.
+                    </p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Calculated Student Performance Table</h3>
+                <span>Matches <code>results/student_performance_summary.csv</code></span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Average Marks</th>
+                            <th>Classes Attended / Held</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in tracker_records %}
+                        <tr>
+                            <td>{{ rec.student_id }}</td>
+                            <td><strong>{{ rec.name }}</strong></td>
+                            <td>{{ rec.average_marks }}</td>
+                            <td>{{ rec.attended }} / {{ rec.held }}</td>
+                            <td><strong>{{ rec.attendance }}%</strong></td>
+                            <td>
+                                {% if rec.attendance < min_attendance %}
+                                    <span class="status warning">Attendance Warning</span>
+                                {% elif rec.failed %}
+                                    <span class="status fail">Subject Fail</span>
+                                {% else %}
+                                    <span class="status pass">On Track</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6">No records available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Exam Schedule" %}
+
+        <!-- OFFICIAL COLLEGE EXAMINATION CIRCULAR HEADER -->
+        <section class="panel official-notice">
+            <div class="notice-header">
+                <div>
+                    <span class="notice-badge">CONTROLLER OF EXAMINATIONS · OFFICIAL CIRCULAR</span>
+                    <h2>Academic Examination Time-Table (2026–27)</h2>
+                    <p>Ref No: COE/ETP/2026/EXAM-04 &nbsp;|&nbsp; Date of Issue: {{ today_date }}</p>
+                </div>
+                <button type="button" class="submit-button" style="margin-top:0;" onclick="window.print()">
+                    🖨️ Print Official Timetable
+                </button>
+            </div>
+
+            <div class="notice-instructions">
+                <strong>General Instructions for Candidates:</strong>
+                <ul>
+                    <li>All students must report to their allotted Examination Hall <strong>30 minutes prior</strong> to the scheduled time slot.</li>
+                    <li>Minimum <strong>75% attendance</strong> is mandatory to appear for the End Semester Examinations.</li>
+                    <li>Carrying valid College ID Card and Hall Ticket is compulsory inside the examination block.</li>
+                </ul>
+            </div>
+
+            <form method="GET" action="/exam-schedule" class="filter-bar">
+                <div class="filter-group">
+                    <label>Department</label>
+                    <select name="department" onchange="this.form.submit()">
+                        <option value="ALL" {% if selected_dept == 'ALL' %}selected{% endif %}>All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if selected_dept == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Semester</label>
+                    <select name="semester" onchange="this.form.submit()">
+                        <option value="ALL" {% if selected_sem == 'ALL' %}selected{% endif %}>All Semesters</option>
+                        {% for sem in semesters %}
+                        <option value="{{ sem }}" {% if selected_sem == sem %}selected{% endif %}>Semester {{ sem }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group" style="flex: 1; min-width: 220px;">
+                    <label>Quick Search</label>
+                    <input type="text" id="examSearch" class="search-input" style="margin-bottom:0;" placeholder="Search by subject, code, date, or room...">
+                </div>
+            </form>
+
+            <div class="panel-heading" style="margin-top: 10px;">
+                <h3>Official Subject-Wise Examination Date Sheet</h3>
+                <span>Showing {{ exams|length }} of {{ all_exams_count }} scheduled papers</span>
+            </div>
+
+            <div class="table-wrap">
+                <table id="examTable">
+                    <thead>
+                        <tr>
+                            <th>Exam Date</th>
+                            <th>Day</th>
+                            <th>Time Slot</th>
+                            <th>Subject Code</th>
+                            <th>Subject Name</th>
+                            <th>Dept / Sem</th>
+                            <th>Exam Type</th>
+                            <th>Room / Hall</th>
+                            <th>Status</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td><strong>{{ exam.exam_date }}</strong></td>
+                            <td>{{ exam.day }}</td>
+                            <td>{{ exam.time_slot }}</td>
+                            <td><span class="code-pill">{{ exam.subject_code }}</span></td>
+                            <td><strong>{{ exam.subject }}</strong></td>
+                            <td>{{ exam.department }} · Sem {{ exam.semester }}</td>
+                            <td>{{ exam.exam_type }}</td>
+                            <td>{{ exam.room }}</td>
+                            <td>
+                                {% if exam.status == "Upcoming" %}
+                                    <span class="status pass">Upcoming</span>
+                                {% else %}
+                                    <span class="status warning">Completed</span>
+                                {% endif %}
+                            </td>
+                            <td class="no-print">
+                                <form method="POST" action="{{ url_for('delete_exam', exam_id=exam.exam_id) }}" onsubmit="return confirm('Remove this exam from the official schedule?');">
+                                    <button type="submit" class="action-delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10">No upcoming examinations match the selected filter.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>All Students — Upcoming Exam Schedule &amp; Hall Ticket Eligibility</h3>
+                <span>Total Registered Students: {{ total_students }}</span>
+            </div>
+
+            <input
+                type="text"
+                id="studentSearch"
+                placeholder="Search student by ID, name, department, or subject..."
+                class="search-input"
+            >
+
+            <div class="table-wrap">
+                <table id="studentExamTable">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Dept / Sem</th>
+                            <th>Attendance</th>
+                            <th>Hall Ticket Status</th>
+                            <th>Upcoming Exam Dates &amp; Venues</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in student_schedules %}
+                        <tr>
+                            <td><strong>{{ item.student_id }}</strong></td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.department }} · Sem {{ item.semester }}</td>
+                            <td><strong>{{ item.attendance }}%</strong></td>
+                            <td>
+                                {% if item.eligible %}
+                                    <span class="status pass">Eligible (≥75%)</span>
+                                {% else %}
+                                    <span class="status fail">Shortage (&lt;75%)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.exams %}
+                                    <div class="student-exam-list">
+                                        {% for ex in item.exams %}
+                                        <div class="mini-exam-chip">
+                                            <strong>{{ ex.exam_date }}</strong> ({{ ex.day[:3] }}) ·
+                                            <span class="code-pill">{{ ex.subject_code }}</span> {{ ex.subject }} ·
+                                            <em>{{ ex.time_slot }}</em> · <span>{{ ex.room }}</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span style="color: var(--muted); font-size: 12px;">No exams scheduled for enrolled subjects yet.</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6">No registered students found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel no-print">
+            <div class="panel-heading">
+                <h3>＋ Publish New Examination Date</h3>
+                <span>Add a subject paper to the official timetable</span>
+            </div>
+
+            {% if error %}
+                <p class="form-error">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST" action="/exam-schedule">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Exam Date *</label>
+                        <input type="date" name="exam_date" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Time Slot *</label>
+                        <select name="time_slot" required>
+                            <option value="10:00 AM - 01:00 PM">10:00 AM - 01:00 PM (Morning Session)</option>
+                            <option value="02:00 PM - 05:00 PM">02:00 PM - 05:00 PM (Afternoon Session)</option>
+                            <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM (Practical / Internal)</option>
+                            <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM (Practical / Viva)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Subject Code *</label>
+                        <input type="text" name="subject_code" placeholder="Example: CS101" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Subject Name *</label>
+                        <input type="text" name="subject" placeholder="Example: Python" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Department *</label>
+                        <input type="text" name="department" placeholder="Example: CSE" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Semester *</label>
+                        <input type="number" name="semester" min="1" placeholder="Example: 1" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Room / Examination Hall *</label>
+                        <input type="text" name="room" placeholder="Example: Block A - Hall 201" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Examination Type *</label>
+                        <select name="exam_type" required>
+                            <option value="End Semester Theory">End Semester Theory</option>
+                            <option value="Mid Semester Exam">Mid Semester Exam</option>
+                            <option value="Practical / Viva">Practical / Viva</option>
+                            <option value="Internal Assessment">Internal Assessment</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button">Publish to Exam Schedule ✓</button>
+            </form>
+        </section>
+
+        {% elif page == "Students" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <input
+                    type="text"
+                    id="studentSearch"
+                    placeholder="Search by student ID, name or department..."
+                    class="search-input"
+                >
+                <h3>All Student Records</h3>
+                <span>{{ students|length }} students</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Subjects</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student_id, student in students.items() %}
+                        <tr>
+                            <td>{{ student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.department }}</td>
+                            <td>{{ student.semester }}</td>
+                            <td>{{ student.subjects|length }}</td>
+                            <td class="action-cell">
+                                <a class="action-edit"
+                                   href="{{ url_for('edit_student', student_id=student_id) }}">
+                                   Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_student', student_id=student_id) }}"
+                                      class="delete-form"
+                                      onsubmit="return confirm('Are you sure you want to delete this student and all their subject records?');">
+
+                                    <button type="submit" class="action-delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6">No student records found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Attendance" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Attendance Defaulters</h3>
+                <span>Minimum required: 75%</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Classes Held</th>
+                            <th>Classes Attended</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in defaulters %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.held }}</td>
+                            <td>{{ student.attended }}</td>
+                            <td><span class="status warning">{{ get_attendance_percentage(student) }}%</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5">No attendance defaulters found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Rankings" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Academic Leaderboard</h3>
+                <span>Highest percentage first</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in results %}
+                        <tr>
+                            <td>
+                                {% if loop.index == 1 %}🥇
+                                {% elif loop.index == 2 %}🥈
+                                {% elif loop.index == 3 %}🥉
+                                {% else %}{{ loop.index }}
+                                {% endif %}
+                            </td>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.total|round(0)|int }}/{{ student.maximum|round(0)|int }}</td>
+                            <td><strong>{{ student.percentage|round(2) }}%</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5">No rankings available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Results" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Student Results</h3>
+                <span>Academic result summary</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Total</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Result</th>
+                            <th>Result Card</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in results %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.total|round(0)|int }}/{{ student.maximum|round(0)|int }}</td>
+                            <td>{{ student.percentage|round(2) }}%</td>
+                            <td>{{ student.grade }}</td>
+                            <td>
+                                {% if student.failed %}
+                                    <span class="status fail">Failed</span>
+                                {% else %}
+                                    <span class="status pass">Passed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="action-edit"
+                                   href="{{ url_for('result_card', student_id=student.student_id) }}">
+                                    View Card
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7">No results available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Add Student" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Register New Student</h3>
+                <span>Enter student and subject details</span>
+            </div>
+
+            {% if error %}
+                <p class="form-error">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST" action="/add-student">
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Student ID</label>
+                        <input type="text" name="student_id" placeholder="Example: 106" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Full Name</label>
+                        <input type="text" name="name" placeholder="Enter student name" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Department</label>
+                        <input type="text" name="department" placeholder="Example: CSE" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Semester</label>
+                        <input type="number" name="semester" min="1" placeholder="Example: 1" required>
+                    </div>
+                </div>
+
+                <div class="panel-heading subject-heading">
+                    <h3>Subject Details</h3>
+                    <button type="button" class="add-button" id="addSubject">＋ Add Subject</button>
+                </div>
+
+                <div id="subjectContainer">
+                    <div class="subject-row">
+                        <input type="text" name="subject[]" placeholder="Subject name" required>
+                        <input type="number" name="marks[]" placeholder="Marks (0–100)" min="0" max="100" required>
+                        <input type="number" name="held[]" placeholder="Classes held" min="0" required>
+                        <input type="number" name="attended[]" placeholder="Classes attended" min="0" required>
+                        <button type="button" class="remove-button" onclick="removeSubject(this)" disabled>×</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button">Save Student Record</button>
+
+            </form>
+        </section>
+
+        {% elif page == "Edit Student" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Edit Student Record</h3>
+                <span>Student ID: {{ student.student_id }}</span>
+            </div>
+
+            {% if error %}
+                <p class="form-error">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Student ID</label>
+                        <input type="text" value="{{ student.student_id }}" disabled>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Full Name</label>
+                        <input type="text" name="name" value="{{ student.name }}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Department</label>
+                        <input type="text" name="department" value="{{ student.department }}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Semester</label>
+                        <input type="number" name="semester" min="1" value="{{ student.semester }}" required>
+                    </div>
+                </div>
+
+                <div class="panel-heading subject-heading">
+                    <h3>Subject Details</h3>
+                    <button type="button" class="add-button" id="addSubject">＋ Add Subject</button>
+                </div>
+
+                <div id="subjectContainer">
+
+                    {% for row in student_rows %}
+                    <div class="subject-row">
+                        <input type="text" name="subject[]" value="{{ row.subject }}" placeholder="Subject name" required>
+
+                        <input type="number" name="marks[]" value="{{ row.marks }}" min="0" max="100" placeholder="Marks" required>
+
+                        <input type="number" name="held[]" value="{{ row.classes_held }}" min="0" placeholder="Classes held" required>
+
+                        <input type="number" name="attended[]" value="{{ row.classes_attended }}" min="0" placeholder="Classes attended" required>
+
+                        <button type="button" class="remove-button" onclick="removeSubject(this)" {% if loop.first and loop.length == 1 %}disabled{% endif %}>×</button>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="submit-button">Update Student Record</button>
+
+                <a href="/students" class="cancel-link">Cancel</a>
+
+            </form>
+        </section>
+
+        {% elif page == "Subject Toppers" %}
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h3>Subject-wise Toppers</h3>
+                <span>Highest marks in each subject</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Highest Marks</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for subject, topper in subject_toppers.items() %}
+                        <tr>
+                            <td>{{ subject }}</td>
+                            <td>{{ topper.student_id }}</td>
+                            <td>{{ topper.name }}</td>
+                            <td><strong>{{ topper.marks|round(2) }}/100</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4">No subject records found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% elif page == "Result Card" %}
+
+        <section class="panel result-card">
+            <div class="panel-heading">
+                <h3>Student Academic Result Card</h3>
+                <span>EduTrack Pro</span>
+            </div>
+
+            <h2>{{ student.name }}</h2>
+
+            <p>Student ID: {{ student.student_id }}</p>
+            <p>Department: {{ student.department }}</p>
+            <p>Semester: {{ student.semester }}</p>
+
+            <hr>
+
+            <h3>Academic Performance</h3>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Total Marks</p>
+                    <h2>{{ student.total|round(0)|int }}/{{ student.maximum|round(0)|int }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Percentage</p>
+                    <h2>{{ student.percentage|round(2) }}%</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Grade</p>
+                    <h2>{{ student.grade }}</h2>
+                </div>
+            </div>
+
+            {% if student.failed %}
+                <span class="status fail">Failed</span>
+            {% else %}
+                <span class="status pass">Passed</span>
+            {% endif %}
+
+            <br><br>
+
+            <button class="submit-button" onclick="window.print()">
+                Print Result Card
+            </button>
+        </section>
+
+        {% endif %}
+
+        <p class="empty">EduTrack Pro · Student Attendance, Exam Timetable &amp; Result Management System</p>
+
+    </main>
+</div>
+
+{% if tracker_records is defined %}
+<script id="edutrack-live-json" type="application/json">
+    {{ tracker_records | tojson }}
+</script>
+<script>
+    window.EDUTRACK_LIVE_DATA = JSON.parse(
+        document.getElementById("edutrack-live-json").textContent
+    );
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

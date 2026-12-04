@@ -1,0 +1,5 @@
+exam_id,exam_date,day,time_slot,subject_code,subject,department,semester,room,exam_type
+EX101,2026-12-14,Monday,10:00 AM - 01:00 PM,CS101,Python,CSE,1,Block A - Hall 201,End Semester Theory
+EX102,2026-12-16,Wednesday,10:00 AM - 01:00 PM,MA102,Maths,CSE,1,Block A - Hall 202,End Semester Theory
+EX103,2026-12-18,Friday,02:00 PM - 05:00 PM,HS103,English,CSE,1,Block B - Room 105,End Semester Theory
+EX104,2026-12-21,Monday,10:00 AM - 12:00 PM,CS104L,Python Practical,CSE,1,Computer Lab - 3,Practical / Viva

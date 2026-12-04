@@ -1,0 +1,20 @@
+student_id,name,department,semester,subject,marks,classes_held,classes_attended
+101,Aarav Sharma,CSE,1,Python,92,40,38
+101,Aarav Sharma,CSE,1,Mathematics,85,40,36
+101,Aarav Sharma,CSE,1,Physics,88,40,35
+102,Ananya Patel,CSE,1,Python,78,40,30
+102,Ananya Patel,CSE,1,Mathematics,91,40,38
+102,Ananya Patel,CSE,1,Physics,82,40,32
+103,Rohan Mehta,CSE,1,Python,35,40,25
+103,Rohan Mehta,CSE,1,Mathematics,65,40,28
+103,Rohan Mehta,CSE,1,Physics,55,40,30
+104,Diya Shah,CSE,1,Python,96,40,39
+104,Diya Shah,CSE,1,Mathematics,94,40,38
+104,Diya Shah,CSE,1,Physics,97,40,39
+105,Kabir Verma,CSE,1,Python,72,40,35
+105,Kabir Verma,CSE,1,Mathematics,68,40,33
+105,Kabir Verma,CSE,1,Physics,75,40,34
+106,Mohammed,CSE,1,Python,77,120,118
+106,Mohammed,CSE,1,Mathematics,84,40,36
+106,Mohammed,CSE,1,Physics,80,40,34
+107,Aditya,CSE,1,Maths,89,40,27
