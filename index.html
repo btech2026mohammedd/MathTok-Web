@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathTok Ultra — Live Animated AI Learning Studio, Funny Reels & Dual Portals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #040712;
+      --panel: rgba(11, 18, 36, 0.88);
+      --line: rgba(148, 163, 184, 0.16);
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+      --a: #8b5cf6;
+      --b: #2dd4bf;
+      --glow: rgba(139, 92, 246, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .serif { font-family: 'Fraunces', Georgia, serif; }
+    .mono { font-family: 'DM Mono', monospace; }
+    .hidden { display: none !important; }
+
+    /* Live Animated Background Canvas (Always Active Across All Pages!) */
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .app-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Cozy Overview Landing Page with Live Subtle Overlay */
+    .cozy-shell {
+      background: linear-gradient(180deg, rgba(250, 247, 242, 0.92) 0%, rgba(242, 235, 224, 0.94) 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    .cozy-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid #e5dccf;
+      border-radius: 22px;
+      box-shadow: 0 12px 34px rgba(30, 41, 59, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cozy-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(30, 41, 59, 0.09);
+    }
+
+    /* Dark Nebula Glassmorphic UI */
+    body.nebula-mode::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, var(--glow), transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(45, 212, 191, 0.14), transparent 45%);
+    }
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      border-radius: 22px;
+    }
+    .btn {
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 12px;
+      font-weight: 800;
+      transition: 0.18s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .primary { background: linear-gradient(120deg, #7c3aed, #4f46e5); color: #fff; box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35); }
+    .teal { background: rgba(45, 212, 191, 0.15); border: 1px solid rgba(45, 212, 191, 0.42); color: #99f6e4; }
+    .amber { background: linear-gradient(120deg, #f59e0b, #ea580c); color: #090d16; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3); }
+    .ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); color: #e2e8f0; }
+    .nav {
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .nav.active, .nav:hover {
+      background: rgba(139, 92, 246, 0.24);
+      color: #fff;
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+    .tile {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      border-radius: 16px;
+      padding: 15px;
+      transition: 0.2s;
+    }
+    .tile:hover { border-color: rgba(139, 92, 246, 0.6); transform: translateY(-1px); }
+    .field {
+      background: #060d1d;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #fff;
+      width: 100%;
+      outline: none;
+      font-size: 13px;
+    }
+    .field:focus { border-color: var(--a); }
+    .view { display: none; animation: fadeUp 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .tag {
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 17, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal.show { display: flex; }
+
+    /* Vertical TikTok-Style Reel Card */
+    .reel-phone {
+      border-radius: 28px;
+      border: 2px solid rgba(139, 92, 246, 0.45);
+      background: linear-gradient(165deg, #091126 0%, #050914 100%);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(45, 212, 191, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-anim { animation: floatBadge 2.8s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <!-- ==================== LIVE ANIMATED CONSTELLATION & MATH PARTICLE CANVAS ==================== -->
+  <canvas id="fx"></canvas>
+
+  <!-- ==================== STEP 0: ENHANCED COZY OVERVIEW & PLANS PAGE ==================== -->
+  <div id="overviewPage" class="cozy-shell app-layer">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#e5dccf]">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#2f5d50] text-[#faf7f2] grid place-items-center font-bold text-2xl shadow-md">∫✦</div>
+          <div>
+            <div class="serif text-2xl font-bold text-[#1e293b]">MathTok <span class="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#e8f0ed] text-[#2f5d50]">Ultra Interactive Studio</span></div>
+            <div class="text-xs text-[#64748b]">Visual Intuition, Funny Math Reels &amp; Engineering Simulators for Class 11 – Graduation</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="#plansSection" class="px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-[#1e293b] text-xs font-bold hover:bg-[#f8fafc] transition">View 6 Plans</a>
+          <button onclick="openLoginGate('student')" class="px-5 py-2.5 rounded-xl bg-[#2f5d50] hover:bg-[#24493f] text-white text-sm font-bold cursor-pointer transition shadow-sm">
+            Launch Studio &amp; Login →
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero & Live Mini-Preview -->
+      <div class="grid lg:grid-cols-[1.15fr_.85fr] gap-6 mt-8 items-stretch">
+        <div class="cozy-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-[#e8f0ed] text-[#2f5d50] text-xs font-bold">
+              ✦ Built for Class 11, Class 12, B.Tech &amp; B.Sc. Learners
+            </span>
+            <h1 class="serif text-3xl sm:text-4xl font-bold text-[#1e293b] mt-3 leading-tight">
+              Stop memorizing dead formulas. Watch math come alive in 60 seconds.
+            </h1>
+            <p class="text-sm text-[#475569] mt-3 leading-relaxed">
+              <b>MathTok Ultra</b> combines short, hilarious visual reels with a live Desmos-style function plotter, 12 interactive syllabus labs, real-world engineering simulators, a 60-second blitz arena, and a 24/7 BroMath AI tutor.
+            </p>
+            <div class="grid grid-cols-3 gap-3 mt-5 text-center">
+              <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+                <div class="text-xl font-extrabold text-[#2f5d50]">12</div>
+                <div class="text-[11px] text-[#64748b] font-semibold">Interactive Labs</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+                <div class="text-xl font-extrabold text-[#2f5d50]">90 Days</div>
+                <div class="text-[11px] text-[#64748b] font-semibold">Free Pro Max Trial</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+                <div class="text-xl font-extrabold text-[#2f5d50]">2 Portals</div>
+                <div class="text-[11px] text-[#64748b] font-semibold">Student + Faculty</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mt-6">
+            <button onclick="openLoginGate('student')" class="flex-1 py-3 px-5 rounded-xl bg-[#2f5d50] hover:bg-[#24493f] text-white font-bold text-sm cursor-pointer transition">
+              🎓 Enter Student Portal (90-Day Trial) →
+            </button>
+            <button onclick="openLoginGate('admin')" class="py-3 px-4 rounded-xl border border-[#1e293b] text-[#1e293b] hover:bg-[#1e293b] hover:text-white font-bold text-xs cursor-pointer transition">
+              🛡️ Faculty Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Live Preview Widget Right on Overview Page -->
+        <div class="cozy-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#2f5d50]">Live Interactive Teaser</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] font-bold">Drag Slider!</span>
+            </div>
+            <h2 class="serif text-xl font-bold text-[#1e293b] mt-1">Instant Wave &amp; Derivative Intuition</h2>
+            <p class="text-xs text-[#64748b] mt-1">Adjust frequency <b class="mono text-[#2f5d50]">ω = <span id="ovFreqVal">2.0</span></b> to see how angular velocity changes wave density in real time.</p>
+            <input id="ovFreq" type="range" min="1" max="5" step="0.5" value="2" class="w-full accent-[#2f5d50] mt-3" oninput="drawOverviewPreview()" />
+            <div class="mt-3 rounded-xl overflow-hidden border border-[#e5dccf] bg-[#091126]">
+              <canvas id="ovCanvas" width="440" height="170" class="w-full h-40 block"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 p-3 rounded-xl bg-[#faf7f2] border border-[#e5dccf] text-xs text-[#334155]">
+            <b>Inside the Full App:</b> Swipeable Funny Math Reels with sound-effect reactions, Live Tangent/Integral Plotter, 60s Combo Blitz, Pomodoro Focus Timer, and Campus Rewards!
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works (3-Step Journey) -->
+      <div class="mt-10 cozy-card p-6 sm:p-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#2f5d50]">Complete Learning Ecosystem</span>
+          <h2 class="serif text-2xl font-bold text-[#1e293b] mt-1">How MathTok Turns Confusion into Exam Mastery</h2>
+        </div>
+        <div class="grid md:grid-cols-4 gap-4 mt-6 text-xs">
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+            <div class="text-xl mb-1.5">🎬</div>
+            <b class="text-sm text-[#1e293b] block">1. Watch Funny Reels</b>
+            <p class="text-[#475569] mt-1">Bite-sized visual reels with relatable memes, roast-free explanations, and interactive animations.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+            <div class="text-xl mb-1.5">🔬</div>
+            <b class="text-sm text-[#1e293b] block">2. Tweak 12 Live Labs</b>
+            <p class="text-[#475569] mt-1">Experiment with Calculus, Eigenvalues, Vectors, and Bayes' Theorem using zero-penalty hints.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+            <div class="text-xl mb-1.5">⚡</div>
+            <b class="text-sm text-[#1e293b] block">3. Play Arcade &amp; Blitz</b>
+            <p class="text-[#475569] mt-1">Build derivatives in Equation Synthesizer, hunt proof bugs, and beat the 60-second Blitz clock.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e5dccf]">
+            <div class="text-xl mb-1.5">🏆</div>
+            <b class="text-sm text-[#1e293b] block">4. Redeem &amp; Certify</b>
+            <p class="text-[#475569] mt-1">Exchange Math Coins for study vouchers and export your verified Mastery Report.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 STUDENT SUBSCRIPTION PLANS -->
+      <div id="plansSection" class="mt-10">
+        <div class="mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#2f5d50]">For Students (Class 11 – Graduation)</span>
+          <h2 class="serif text-2xl font-bold text-[#1e293b]">Student Subscription Plans (3 Tiers)</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="cozy-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#64748b]">Student Plan 1 • Starter</div>
+              <h3 class="serif text-xl font-bold text-[#1e293b] mt-1">Free Explorer</h3>
+              <div class="text-2xl font-extrabold text-[#2f5d50] mt-2">₹0 <span class="text-xs font-normal text-[#64748b]">/ forever</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-[#475569]">
+                <li>• Core Class 11–12 visual labs &amp; plotter</li>
+                <li>• Daily warm-up quest &amp; starter study route</li>
+                <li>• Funny math reels &amp; starter sticker pack</li>
+              </ul>
+            </div>
+            <button onclick="openLoginGate('student')" class="mt-5 w-full py-2.5 rounded-xl border border-[#2f5d50] text-[#2f5d50] font-bold text-xs cursor-pointer hover:bg-[#e8f0ed]">Start Free →</button>
+          </div>
+
+          <div class="cozy-card p-6 border-2 border-[#2f5d50] flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#2f5d50]">Student Plan 2 • Most Popular</div>
+              <h3 class="serif text-xl font-bold text-[#1e293b] mt-1">Student Pro</h3>
+              <div class="text-2xl font-extrabold text-[#2f5d50] mt-2">₹49 <span class="text-xs font-normal text-[#64748b]">/ month</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-[#475569]">
+                <li>• All 12 branches through B.Tech &amp; graduation</li>
+                <li>• Unlimited AI tutor, 3-tier hints &amp; 7-day adaptive route</li>
+                <li>• Real-world career &amp; finance simulators</li>
+              </ul>
+            </div>
+            <button onclick="openLoginGate('student')" class="mt-5 w-full py-2.5 rounded-xl bg-[#2f5d50] text-white font-bold text-xs cursor-pointer hover:bg-[#24493f]">Try 90-Day Trial →</button>
+          </div>
+
+          <div class="cozy-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#64748b]">Student Plan 3 • Complete Prep</div>
+              <h3 class="serif text-xl font-bold text-[#1e293b] mt-1">Scholar Pro Max</h3>
+              <div class="text-2xl font-extrabold text-[#2f5d50] mt-2">₹199 <span class="text-xs font-normal text-[#64748b]">/ semester</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-[#475569]">
+                <li>• Full semester Pro Max access + certificate export</li>
+                <li>• Equation Synthesizer, Bug-Hunter &amp; Blitz Arena</li>
+                <li>• Priority campus reward vouchers &amp; mock packs</li>
+              </ul>
+            </div>
+            <button onclick="openLoginGate('student')" class="mt-5 w-full py-2.5 rounded-xl border border-[#2f5d50] text-[#2f5d50] font-bold text-xs cursor-pointer hover:bg-[#e8f0ed]">Continue to Login →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 EDUCATOR SUBSCRIPTION PLANS -->
+      <div class="mt-10">
+        <div class="mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#8b5cf6]">For Teachers, Professors &amp; Mentors</span>
+          <h2 class="serif text-2xl font-bold text-[#1e293b]">Educator Subscription Plans (3 Tiers)</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="cozy-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#64748b]">Educator Plan 1 • Solo Teacher</div>
+              <h3 class="serif text-xl font-bold text-[#1e293b] mt-1">Mentor Starter</h3>
+              <div class="text-2xl font-extrabold text-[#1e293b] mt-2">₹199 <span class="text-xs font-normal text-[#64748b]">/ month</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-[#475569]">
+                <li>• Up to 40 students in one study group</li>
+                <li>• Topic-level difficulty &amp; hint telemetry</li>
+                <li>• Interactive classroom visual lab prompts</li>
+              </ul>
+            </div>
+            <button onclick="openLoginGate('admin')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1e293b] text-white font-bold text-xs cursor-pointer">Open Educator Login →</button>
+          </div>
+
+          <div class="cozy-card p-6 border-2 border-[#64748b] flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#475569]">Educator Plan 2 • Classroom &amp; Lab</div>
+              <h3 class="serif text-xl font-bold text-[#1e293b] mt-1">Faculty Studio</h3>
+              <div class="text-2xl font-extrabold text-[#1e293b] mt-2">₹599 <span class="text-xs font-normal text-[#64748b]">/ month</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-[#475569]">
+                <li>• Up to 250 students &amp; live quest broadcasting</li>
+                <li>• Concept bottleneck heatmaps &amp; mastery analytics</li>
+                <li>• Custom trial window &amp; classroom challenge tools</li>
+              </ul>
+            </div>
+            <button onclick="openLoginGate('admin')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1e293b] text-white font-bold text-xs cursor-pointer">Open Educator Login →</button>
+          </div>
+
+          <div class="cozy-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#64748b]">Educator Plan 3 • Department</div>
+              <h3 class="serif text-xl font-bold text-[#1e293b] mt-1">Department Suite</h3>
+              <div class="text-2xl font-extrabold text-[#1e293b] mt-2">₹1,499 <span class="text-xs font-normal text-[#64748b]">/ month</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-[#475569]">
+                <li>• Multi-batch analytics across cohorts</li>
+                <li>• Syllabus pacing &amp; exam readiness exports</li>
+                <li>• Dedicated onboarding &amp; priority faculty support</li>
+              </ul>
+            </div>
+            <button onclick="openLoginGate('admin')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1e293b] text-white font-bold text-xs cursor-pointer">Open Educator Login →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 1: DUAL-ROLE LOGIN GATE ==================== -->
+  <div id="loginGate" class="hidden min-h-screen flex items-center justify-center p-4 app-layer">
+    <div class="glass max-w-4xl w-full p-6 sm:p-8 grid md:grid-cols-2 gap-6 items-center">
+      <div>
+        <button onclick="backToOverview()" class="text-xs text-teal-300 hover:underline font-bold mb-3 inline-block cursor-pointer">
+          ← Back to Overview &amp; Subscription Plans
+        </button>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/10 border border-teal-400/30 text-teal-300 text-[11px] font-extrabold tracking-wider uppercase">
+          ✦ 90-Day Pro Max Trial Unlocked
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">
+          Math<span class="text-violet-400">Tok</span> <span class="text-xs align-top px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black">ULTRA</span>
+        </h1>
+        <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+          Enter as a <b>Student</b> to access Funny Math Reels, all 12 visual labs, real-world simulators, live function plotter, 60s blitz arena, rewards, and BroMath AI—or sign in as <b>Faculty Admin</b> for live telemetry and quest broadcasting.
+        </p>
+      </div>
+
+      <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-5">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 mb-4">
+          <button id="roleBtnStudent" onclick="setLoginRole('student')" class="py-2.5 rounded-lg text-xs font-extrabold bg-violet-600 text-white cursor-pointer">🎓 Student Portal</button>
+          <button id="roleBtnAdmin" onclick="setLoginRole('admin')" class="py-2.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white cursor-pointer">🛡️ Faculty Admin</button>
+        </div>
+
+        <div id="studentLoginBox" class="space-y-3">
+          <div>
+            <label class="text-[11px] text-slate-400 font-bold">Student Name</label>
+            <input id="stuNameInput" class="field mt-1" value="Mohammed Dahodwala" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 font-bold">Program / Standard</label>
+            <select id="stuGradeInput" class="field mt-1">
+              <option value="B.Tech CSE & AI (1st Year)">B.Tech CSE &amp; AI (1st Year)</option>
+              <option value="B.Tech / B.Sc. Graduation">B.Tech / B.Sc. Graduation</option>
+              <option value="Class 12 Mathematics">Class 12 Mathematics</option>
+              <option value="Class 11 Mathematics">Class 11 Mathematics</option>
+            </select>
+          </div>
+          <button onclick="loginAsStudent()" class="btn primary w-full py-3 mt-2">🚀 Launch Student Studio (90-Day Trial)</button>
+        </div>
+
+        <div id="adminLoginBox" class="hidden space-y-3">
+          <div>
+            <label class="text-[11px] text-slate-400 font-bold">Educator Email</label>
+            <input id="admIdInput" class="field mt-1" value="faculty@mathtok.edu" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 font-bold">Admin Passcode</label>
+            <input id="admPassInput" type="password" class="field mt-1" value="apex2026" />
+          </div>
+          <button onclick="loginAsAdmin()" class="btn amber w-full py-3 mt-2">🔐 Enter Admin Command Center</button>
+          <p class="text-[11px] text-center text-slate-400">Passcode: <span class="mono text-amber-300">apex2026</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 2: STUDENT DARK NEBULA STUDIO ==================== -->
+  <div id="studentApp" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-16 app-layer">
+    <header class="pt-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl grid place-items-center font-black text-xl bg-gradient-to-br from-violet-600 to-teal-400 text-slate-950">∫✦</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-lg font-extrabold">Math<span class="text-violet-400">Tok</span> Ultra</span>
+            <span id="trialBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400/20 text-amber-300 border border-amber-400/40">PRO MAX TRIAL · 90 DAYS LEFT</span>
+          </div>
+          <div id="studentHeaderMeta" class="text-xs text-slate-400">Mohammed Dahodwala • B.Tech CSE &amp; AI</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Built-in Focus Pomodoro Mini-Pill -->
+        <button onclick="togglePomodoro()" class="px-3 py-1.5 rounded-xl bg-violet-500/15 border border-violet-400/35 text-xs font-extrabold text-violet-200 cursor-pointer" title="Click to Start/Pause 25-min Focus Timer">
+          ⏱️ Focus <span id="pomoDisplay" class="mono">25:00</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-extrabold">⚡ <span id="xp">220</span> XP</div>
+        <button onclick="go('s-rewards',document.querySelector('[data-view=s-rewards]'))" class="px-3 py-1.5 rounded-xl bg-teal-400/10 border border-teal-400/30 text-xs font-extrabold text-teal-300 cursor-pointer">◈ <span id="coins">240</span></button>
+        <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-extrabold text-amber-300">🔥 <span id="streak">6</span>d</div>
+        <button onclick="openCertificate()" class="btn teal text-xs">📜 Mastery Report</button>
+        <button onclick="logout()" class="btn ghost text-xs">⇄ Switch Role</button>
+      </div>
+    </header>
+
+    <div id="liveQuestBanner" class="hidden mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 to-violet-600/20 border border-amber-400/40 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs"><span class="font-black text-amber-300 uppercase">⚡ Live Faculty Quest:</span> <span id="liveQuestText" class="font-semibold"></span></div>
+      <button onclick="claimLiveQuest()" class="btn amber py-1.5 px-3 text-[11px]">Claim +75 XP</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="mt-5 flex gap-1.5 overflow-x-auto pb-2">
+      <button class="nav active" data-view="s-reels" onclick="go('s-reels',this)">🎬 Funny Math Reels</button>
+      <button class="nav" data-view="s-topics" onclick="go('s-topics',this)">📚 12 Math Labs</button>
+      <button class="nav" data-view="s-plotter" onclick="go('s-plotter',this)">📈 Live Plotter</button>
+      <button class="nav" data-view="s-sim" onclick="go('s-sim',this)">🌍 Real-World Sims</button>
+      <button class="nav" data-view="s-arcade" onclick="go('s-arcade',this)">🎮 Arcade &amp; 60s Blitz</button>
+      <button class="nav" data-view="s-plan" onclick="go('s-plan',this)">▦ 7-Day Route</button>
+      <button class="nav" data-view="s-rewards" onclick="go('s-rewards',this)">🏆 Rewards</button>
+      <button class="nav" data-view="s-ai" onclick="go('s-ai',this)">🤖 BroMath AI</button>
+    </nav>
+
+    <!-- 0. FUNNY & ATTRACTIVE INTERACTIVE MATH REELS FEED -->
+    <section id="s-reels" class="view active pt-5">
+      <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-6 items-start">
+        <!-- Vertical Phone-Style Reel Player -->
+        <div class="reel-phone p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="reelStageBadge" class="px-2.5 py-1 rounded-full bg-violet-500/25 border border-violet-400/40 text-[10px] font-black uppercase text-violet-200">Class 12 • Calculus</span>
+              <span id="reelVibeBadge" class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">😂 Meme Edition</span>
+            </div>
+            <span class="mono text-xs text-slate-400">Reel <b id="reelIndexLabel" class="text-white">1 / 12</b></span>
+          </div>
+
+          <h2 id="reelTitle" class="text-2xl font-extrabold mt-3 text-white leading-snug">The "+ C" Jump-Scare on Exam Day</h2>
+          <p id="reelHook" class="text-xs text-teal-300 font-bold mt-1 italic">"You solved a 2-page integral cleanly... and lost 1 mark for forgetting + C."</p>
+
+          <!-- Live Animated Visual Stage inside the Reel -->
+          <div class="mt-4 rounded-2xl bg-[#040814] border border-slate-800 p-2 relative">
+            <canvas id="reelCanvas" width="480" height="215" class="w-full h-52 block rounded-xl"></canvas>
+            <div id="reelStickerOverlay" class="float-anim absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/90 border border-teal-400/40 text-[11px] font-extrabold text-teal-300">
+              ∫ f(x)dx + C
+            </div>
+          </div>
+
+          <!-- Funny Punchline + Core Concept -->
+          <div class="mt-4 p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1.5 text-xs">
+            <div class="text-amber-300 font-extrabold">😂 Comedy Breakdown:</div>
+            <p id="reelJoke" class="text-slate-200 leading-relaxed"></p>
+            <div class="pt-1 text-teal-300 font-bold">🧠 Actual Exam Rule: <span id="reelRule" class="font-normal text-slate-300"></span></div>
+          </div>
+
+          <!-- Interactive Mini-Poll / Quick Check inside Reel -->
+          <div class="mt-4 p-3.5 rounded-xl bg-violet-500/10 border border-violet-400/30">
+            <div class="text-[11px] font-extrabold text-violet-200 uppercase">⚡ Quick Vibe Check (+20 XP)</div>
+            <div id="reelQuizQ" class="text-xs font-bold text-white mt-1"></div>
+            <div id="reelQuizOpts" class="grid grid-cols-2 gap-2 mt-2.5"></div>
+            <div id="reelQuizFeedback" class="text-[11px] font-bold text-teal-300 mt-2"></div>
+          </div>
+
+          <!-- Reel Controls: Prev / Like / Laugh / Bookmark / Next -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-4 border-t border-slate-800">
+            <div class="flex items-center gap-2">
+              <button onclick="prevReel()" class="btn ghost">↑ Prev Reel</button>
+              <button onclick="nextReel()" class="btn primary">↓ Next Funny Reel</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="reactReel('like')" class="px-3 py-2 rounded-xl bg-pink-500/15 border border-pink-400/35 text-xs font-extrabold text-pink-300 cursor-pointer hover:scale-105 transition">
+                ❤️ <span id="reelLikes">412</span>
+              </button>
+              <button onclick="reactReel('laugh')" class="px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-400/35 text-xs font-extrabold text-amber-300 cursor-pointer hover:scale-105 transition">
+                😂 <span id="reelLaughs">189</span>
+              </button>
+              <button onclick="saveReel()" id="reelSaveBtn" class="px-3 py-2 rounded-xl bg-teal-400/15 border border-teal-400/35 text-xs font-extrabold text-teal-300 cursor-pointer">
+                🔖 Save
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Playlist Selector + Insta/YT Creators + Live Student Comments -->
+        <div class="space-y-5">
+          <div class="glass p-5">
+            <span class="tag text-teal-300">Binge-Watch Curriculum (12 Viral Reels)</span>
+            <h3 class="text-lg font-extrabold mt-2">🔥 Trending Insta &amp; YT Math Reels</h3>
+            <div id="reelPlaylist" class="space-y-2 mt-3 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="glass p-5">
+            <span class="tag text-amber-300">Insta &amp; YT Shorts Creators</span>
+            <h3 class="text-sm font-extrabold text-white mt-2">⭐ Top Math Reel &amp; Short Creators</h3>
+            <div class="grid sm:grid-cols-2 gap-2 mt-3 text-[11px]">
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <b class="text-teal-300">@3blue1brown</b>
+                <p class="text-slate-300 mt-0.5">Hypnotic Manim visual proofs &amp; geometry animations.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <b class="text-violet-300">@blackpenredpen</b>
+                <p class="text-slate-300 mt-0.5">Fast whiteboard speedruns of integrals &amp; cursed algebra tricks.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <b class="text-amber-300">@andymath</b>
+                <p class="text-slate-300 mt-0.5">60-second "Find the Shaded Area" geometry puzzles.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <b class="text-pink-300">@tomrocksmaths</b>
+                <p class="text-slate-300 mt-0.5">Oxford street-interview math challenges &amp; mental traps.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <b class="text-teal-300">@goharkhan &amp; @mahad</b>
+                <p class="text-slate-300 mt-0.5">High-energy exam panic skits &amp; calculator hacks.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <b class="text-violet-300">@mathmemes / @daily_math_memes</b>
+                <p class="text-slate-300 mt-0.5">Viral r/mathmemes reposts, +C trauma &amp; PEMDAS wars.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass p-5">
+            <h3 class="text-sm font-extrabold text-amber-300">💬 Student Meme Comments &amp; Roast Wall</h3>
+            <div id="reelComments" class="mt-3 space-y-2 max-h-44 overflow-y-auto text-xs"></div>
+            <div class="flex gap-2 mt-3">
+              <input id="reelCommentInput" class="field text-xs" placeholder="Drop a funny math comment..." onkeydown="if(event.key==='Enter')postReelComment()" />
+              <button onclick="postReelComment()" class="btn teal text-xs">Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 12 MATH TOPICS & INTERACTIVE VISUAL LABS -->
+    <section id="s-topics" class="view pt-5">
+      <div class="glass p-6">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <div>
+            <span class="tag text-teal-300">Class 11 → Graduation Curriculum Atlas</span>
+            <h2 class="text-2xl font-extrabold mt-2">12-Branch Interactive Visual Labs &amp; Socratic Hints</h2>
+          </div>
+          <div class="text-xs text-slate-400">Mastered Topics: <b id="masteredCount" class="text-teal-300">3 / 12</b></div>
+        </div>
+        <div id="topicGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+
+        <div class="p-5 rounded-2xl bg-slate-950/85 border border-slate-800 grid lg:grid-cols-[1.25fr_.75fr] gap-5 items-center">
+          <div>
+            <span class="text-xs font-extrabold text-violet-300 uppercase" id="activeTopicStage">Class 12 • Calculus</span>
+            <h3 class="text-xl font-extrabold mt-1" id="activeTopicTitle">Differential Calculus</h3>
+            <p class="text-xs text-slate-300 mt-1.5" id="activeTopicExplain"></p>
+            <div class="mt-3 p-3 rounded-xl bg-teal-400/10 border border-teal-400/25 text-xs text-teal-200" id="activeTopicRealLife"></div>
+            <div class="mt-4">
+              <label class="text-xs font-bold text-slate-300">Interactive Parameter k: <b id="paramRead" class="mono text-teal-300">2.0</b></label>
+              <input id="paramSlider" type="range" min="0.5" max="4" step="0.5" value="2" class="w-full accent-violet-500 mt-1" oninput="drawTopicLab()" />
+            </div>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button onclick="completeTopicQuest()" class="btn primary">✓ Complete Topic Check (+30 XP, +15 ◈)</button>
+              <button onclick="revealTopicHint()" class="btn ghost">💡 Zero-Penalty Intuition Hint</button>
+            </div>
+            <div id="topicHintBox" class="hidden mt-3 p-3 rounded-xl bg-violet-500/15 border border-violet-400/30 text-xs text-violet-200"></div>
+          </div>
+          <div class="bg-[#040916] rounded-2xl p-2 border border-slate-800">
+            <canvas id="topicCanvas" width="520" height="250" class="w-full h-56 block rounded-xl"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE FUNCTION & CALCULUS PLOTTER -->
+    <section id="s-plotter" class="view pt-5">
+      <div class="glass p-6 grid lg:grid-cols-[.85fr_1.15fr] gap-6 items-center">
+        <div class="space-y-4">
+          <div>
+            <span class="tag text-teal-300">Desmos-Lite Engine</span>
+            <h2 class="text-2xl font-extrabold mt-2">📈 Live Function &amp; Tangent Plotter</h2>
+            <p class="text-xs text-slate-400 mt-1">Select a function or adjust point <span class="mono text-teal-300">x₀</span> to inspect slope <span class="mono">f'(x₀)</span> and shaded definite area.</p>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-300">Function Preset</label>
+            <select id="plotFn" class="field mt-1" onchange="drawPlotter()">
+              <option value="quad">f(x) = 0.25x² − 1 (Parabola)</option>
+              <option value="sin">f(x) = 2·sin(x) (Harmonic Wave)</option>
+              <option value="cubic">f(x) = 0.1x³ − 0.8x (Cubic Curve)</option>
+              <option value="exp">f(x) = 0.5·e^(0.5x) (Exponential Growth)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-300">Tangent &amp; Integral Limit x₀: <b id="plotXRead" class="mono text-teal-300">1.5</b></label>
+            <input id="plotX" type="range" min="-3" max="3" step="0.25" value="1.5" class="w-full accent-teal-400 mt-1" oninput="drawPlotter()" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="tile"><span class="text-slate-400 block">Value f(x₀)</span><b id="plotVal" class="mono text-base text-white">-0.44</b></div>
+            <div class="tile"><span class="text-slate-400 block">Tangent Slope f'(x₀)</span><b id="plotSlope" class="mono text-base text-teal-300">0.75</b></div>
+          </div>
+        </div>
+        <div class="bg-[#040916] rounded-2xl p-3 border border-slate-800">
+          <canvas id="plotCanvas" width="600" height="310" class="w-full h-72 block rounded-xl"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REAL-WORLD LIFE & CAREER SIMULATORS -->
+    <section id="s-sim" class="view pt-5">
+      <div class="glass p-6">
+        <span class="tag text-amber-300">Applied Mathematics</span>
+        <h2 class="text-2xl font-extrabold mt-2">🌍 Real-World Career &amp; Life Simulators</h2>
+        <div class="grid md:grid-cols-3 gap-4 mt-5">
+          <div class="tile space-y-3">
+            <div class="text-xs font-extrabold text-teal-300 uppercase">Finance • A = P·e^(rt)</div>
+            <h3 class="font-bold text-base">Continuous Compounding</h3>
+            <label class="text-xs text-slate-400 block">Principal (₹): <b id="simPVal" class="text-white">50,000</b></label>
+            <input id="simP" type="range" min="10000" max="200000" step="10000" value="50000" class="w-full accent-teal-400" oninput="runSims()" />
+            <label class="text-xs text-slate-400 block">Years (t): <b id="simTVal" class="text-white">10</b></label>
+            <input id="simT" type="range" min="1" max="25" step="1" value="10" class="w-full accent-teal-400" oninput="runSims()" />
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+              Projected Value (12% rate): <b id="simCompoundOut" class="mono text-teal-300 block text-sm mt-1">₹1,66,006</b>
+            </div>
+          </div>
+
+          <div class="tile space-y-3">
+            <div class="text-xs font-extrabold text-violet-300 uppercase">Autonomous EV • d = v² / (2a)</div>
+            <h3 class="font-bold text-base">Emergency Braking Distance</h3>
+            <label class="text-xs text-slate-400 block">Speed (km/h): <b id="simVVal" class="text-white">72</b></label>
+            <input id="simV" type="range" min="20" max="140" step="4" value="72" class="w-full accent-violet-400" oninput="runSims()" />
+            <label class="text-xs text-slate-400 block">Brake Deceleration (m/s²): <b id="simAVal" class="text-white">8</b></label>
+            <input id="simA" type="range" min="3" max="10" step="1" value="8" class="w-full accent-violet-400" oninput="runSims()" />
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+              Required Stopping Distance: <b id="simBrakeOut" class="mono text-violet-300 block text-sm mt-1">25.0 meters</b>
+            </div>
+          </div>
+
+          <div class="tile space-y-3">
+            <div class="text-xs font-extrabold text-amber-300 uppercase">AI &amp; Diagnostics • Bayes' Rule</div>
+            <h3 class="font-bold text-base">Medical Test True Positive</h3>
+            <label class="text-xs text-slate-400 block">Condition Prevalence (%): <b id="simPrevVal" class="text-white">1.0%</b></label>
+            <input id="simPrev" type="range" min="0.5" max="10" step="0.5" value="1" class="w-full accent-amber-400" oninput="runSims()" />
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+              True Probability if Test is Positive (99% accurate):
+              <b id="simBayesOut" class="mono text-amber-300 block text-sm mt-1">50.0%</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ARCADE: SYNTHESIZER, BUG-HUNTER & 60S BLITZ -->
+    <section id="s-arcade" class="view pt-5 space-y-5">
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="glass p-6">
+          <span class="tag text-violet-300">Formula Builder</span>
+          <h3 class="text-xl font-extrabold mt-2">🧬 Equation Synthesizer</h3>
+          <p class="text-xs text-slate-400 mt-1">Assemble <span class="mono text-teal-300">d/dx [ 3x² + sin(x) ]</span></p>
+          <div id="synthOut" class="min-h-[44px] p-3 rounded-xl bg-slate-950 border border-violet-500/40 mono text-sm mt-3 flex flex-wrap gap-2"></div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 mono text-xs cursor-pointer" onclick="addSyn('6x')">6x</button>
+            <button class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 mono text-xs cursor-pointer" onclick="addSyn('+')">+</button>
+            <button class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 mono text-xs cursor-pointer" onclick="addSyn('cos(x)')">cos(x)</button>
+            <button class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 mono text-xs cursor-pointer" onclick="addSyn('-sin(x)')">-sin(x)</button>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="checkSyn()" class="btn primary">Verify (+35 XP)</button>
+            <button onclick="clearSyn()" class="btn ghost">Clear</button>
+          </div>
+          <div id="synMsg" class="text-xs mt-2 text-teal-300"></div>
+        </div>
+
+        <div class="glass p-6">
+          <span class="tag text-amber-300">Error Spotter</span>
+          <h3 class="text-xl font-extrabold mt-2">🩺 Proof Bug-Hunter</h3>
+          <p class="text-xs text-slate-400 mt-1">Tap the line containing the chain-rule mistake in <span class="mono">d/dx (2x + 1)³</span>:</p>
+          <div class="space-y-2 mt-3 mono text-xs">
+            <div onclick="pickBug(1,this)" class="p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-amber-400">1. Let u = 2x + 1, so y = u³</div>
+            <div onclick="pickBug(2,this)" class="p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-amber-400">2. Outer derivative is 3(2x + 1)²</div>
+            <div onclick="pickBug(3,this)" class="p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-amber-400">3. Final answer = 3(2x + 1)² (forgot × 2)</div>
+          </div>
+          <div id="bugMsg" class="text-xs mt-3 text-emerald-300"></div>
+        </div>
+      </div>
+
+      <!-- 60-Second Speed Blitz Arena -->
+      <div class="glass p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <span class="tag text-teal-300">Rapid-Fire Combo Mode</span>
+            <h3 class="text-xl font-extrabold mt-2">⚡ 60-Second Speed-Blitz Quiz Arena</h3>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-extrabold">
+            <span class="px-3 py-1.5 rounded-xl bg-white/5">⏱️ <b id="blitzTimer">60</b>s</span>
+            <span class="px-3 py-1.5 rounded-xl bg-amber-400/15 text-amber-300">🔥 Combo ×<b id="blitzCombo">1</b></span>
+            <button onclick="startBlitz()" class="btn amber">Start Blitz</button>
+          </div>
+        </div>
+        <div id="blitzArena" class="mt-4 p-4 rounded-2xl bg-slate-950/85 border border-slate-800">
+          <div id="blitzQ" class="text-base font-bold text-white">Click "Start Blitz" to solve rapid calculus, algebra &amp; probability questions!</div>
+          <div id="blitzOpts" class="grid sm:grid-cols-2 gap-2.5 mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ADAPTIVE 7-DAY STUDY ROUTE -->
+    <section id="s-plan" class="view pt-5">
+      <div class="glass p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <span class="tag text-teal-300">Interactive Checklist Route</span>
+            <h2 class="text-2xl font-extrabold mt-2">Adaptive 7-Day Exam Route</h2>
+          </div>
+          <div class="flex gap-2">
+            <select id="planMins" class="field !w-auto text-xs" onchange="renderPlan()">
+              <option value="15">15 mins/day</option>
+              <option value="25" selected>25 mins/day</option>
+              <option value="45">45 mins/day</option>
+            </select>
+            <select id="planConf" class="field !w-auto text-xs" onchange="renderPlan()">
+              <option value="anxious">Need Gentle Start</option>
+              <option value="steady" selected>Steady Pace</option>
+            </select>
+          </div>
+        </div>
+        <div id="planGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- 6. DEDICATED REWARDS & UTILITY EXCHANGE -->
+    <section id="s-rewards" class="view pt-5">
+      <div class="glass p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <span class="tag text-teal-300">Practical Study &amp; Exam Perks</span>
+            <h2 class="text-2xl font-extrabold mt-2">🏆 Rewards &amp; Utility Exchange</h2>
+            <p class="text-xs text-slate-400 mt-1">Redeem Math Coins (◈) for practical study perks or claim your daily practice drop.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="claimDailyDrop()" class="btn amber text-xs">+25 ◈ Daily Drop</button>
+            <div class="px-4 py-2 rounded-xl bg-teal-400/10 border border-teal-400/30 font-extrabold text-teal-300" id="rewardWallet">240 ◈</div>
+          </div>
+        </div>
+        <div id="rewardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+        <div class="mt-6 p-4 rounded-2xl bg-slate-950/75 border border-slate-800">
+          <h3 class="text-sm font-extrabold text-violet-300">Claimed Vouchers Ledger</h3>
+          <div id="claimedList" class="mt-2 space-y-2 text-xs text-slate-300">No vouchers claimed yet. Redeem any perk above to generate a claim code.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BROMATH AI MENTOR -->
+    <section id="s-ai" class="view pt-5">
+      <div class="glass p-6 max-w-3xl mx-auto">
+        <span class="tag text-teal-300">In-App AI Study Companion</span>
+        <h2 class="text-2xl font-extrabold mt-2">🤖 BroMath AI Mentor</h2>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button onclick="quickAsk('Explain Chain Rule simply')" class="btn ghost text-[11px]">Explain Chain Rule</button>
+          <button onclick="quickAsk('What are Eigenvalues used for?')" class="btn ghost text-[11px]">Eigenvalues in Real Life</button>
+          <button onclick="quickAsk('Why do we add + C in integration?')" class="btn ghost text-[11px]">Why + C in Integrals?</button>
+          <button onclick="quickAsk('Give me a calm exam study tip')" class="btn ghost text-[11px]">Calm Exam Tip</button>
+        </div>
+        <div id="chatLog" class="mt-4 h-60 overflow-y-auto p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-violet-500/15 border border-violet-400/30">
+            <b>BroMath AI:</b> Welcome! Ask me about any Class 11–Graduation topic, derivative rule, matrix intuition, or study routine.
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <input id="chatInput" class="field" placeholder="Type your math question here..." onkeydown="if(event.key==='Enter')sendChat()" />
+          <button onclick="sendChat()" class="btn primary">Send</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== STEP 3: FULL ADMIN / EDUCATOR COMMAND CENTER ==================== -->
+  <div id="adminApp" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-16 app-layer">
+    <header class="pt-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl grid place-items-center font-black text-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950">🛡️</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-lg font-extrabold">Math<span class="text-amber-400">Admin</span> Command Center</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-400/20 text-teal-300 border border-teal-400/40">LIVE STUDENT SYNC ACTIVE</span>
+          </div>
+          <div id="adminHeaderMeta" class="text-xs text-slate-400">faculty@mathtok.edu • Full Student Telemetry, Progress &amp; Curriculum Control</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="loginAsStudent()" class="btn teal text-xs">🎓 Preview Student View</button>
+        <button onclick="logout()" class="btn ghost text-xs">⇄ Switch Role</button>
+      </div>
+    </header>
+
+    <!-- Admin Navigation Tabs (Mirrors Student Studio Tabs for Complete Visibility) -->
+    <nav class="mt-5 flex gap-1.5 overflow-x-auto pb-2">
+      <button class="nav active" data-aview="a-overview" onclick="goAdmin('a-overview',this)">📊 Live Student Roster &amp; Progress</button>
+      <button class="nav" data-aview="a-activity" onclick="goAdmin('a-activity',this)">⚡ Real-Time Activity &amp; Reels Feed</button>
+      <button class="nav" data-aview="a-curriculum" onclick="goAdmin('a-curriculum',this)">📚 12 Labs &amp; Topic Mastery</button>
+      <button class="nav" data-aview="a-arcade" onclick="goAdmin('a-arcade',this)">🎮 Arcade, Blitz &amp; 7-Day Route</button>
+      <button class="nav" data-aview="a-controls" onclick="goAdmin('a-controls',this)">📡 Quests, Rewards &amp; Trial Governance</button>
+    </nav>
+
+    <!-- ADMIN TAB 1: LIVE STUDENT ROSTER & FULL PROGRESS INSPECTOR -->
+    <section id="a-overview" class="aview active pt-5 space-y-5">
+      <!-- Top Cohort KPIs -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass p-5">
+          <div class="text-xs text-slate-400">Active Pro Max Learners</div>
+          <div class="text-2xl font-extrabold text-teal-300 mt-1">184 Students</div>
+          <div class="text-[11px] text-slate-400 mt-1">Live session synced in real time</div>
+        </div>
+        <div class="glass p-5">
+          <div class="text-xs text-slate-400">Live Student XP &amp; Coins</div>
+          <div id="admLiveXpCoins" class="text-2xl font-extrabold text-violet-300 mt-1">220 XP • 240 ◈</div>
+          <div id="admLiveStreak" class="text-[11px] text-amber-300 mt-1">🔥 6-Day Active Streak</div>
+        </div>
+        <div class="glass p-5">
+          <div class="text-xs text-slate-400">Curriculum Mastery Rate</div>
+          <div id="admLiveMastery" class="text-2xl font-extrabold text-emerald-300 mt-1">3 / 12 Branches</div>
+          <div class="text-[11px] text-slate-400 mt-1">Top Bottleneck: Chain Rule &amp; Eigenvalues</div>
+        </div>
+        <div class="glass p-5">
+          <div class="text-xs text-slate-400">Reels Watched &amp; Bookmarked</div>
+          <div id="admLiveReels" class="text-2xl font-extrabold text-amber-300 mt-1">12 Available • 1 Saved</div>
+          <div id="admTrialStatus" class="text-[11px] text-teal-300 mt-1">Pro Max Trial: 90 Days Active</div>
+        </div>
+      </div>
+
+      <!-- Detailed Student Roster + Live Inspector -->
+      <div class="grid lg:grid-cols-[1.15fr_.85fr] gap-5 items-start">
+        <div class="glass p-6">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div>
+              <span class="tag text-amber-300">Cohort Telemetry</span>
+              <h2 class="text-xl font-extrabold mt-1.5">Student Progress Roster (Click to Inspect)</h2>
+            </div>
+            <input id="admStudentSearch" oninput="renderAdminDashboard()" class="field !w-48 text-xs" placeholder="Filter student..." />
+          </div>
+          <div id="admRosterList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Deep Student Inspector Card -->
+        <div class="glass p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="tag text-teal-300">Live Student Deep-Dive</span>
+            <span id="inspBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">● ONLINE NOW</span>
+          </div>
+          <div>
+            <h3 id="inspName" class="text-xl font-extrabold text-white">Mohammed Dahodwala</h3>
+            <p id="inspGrade" class="text-xs text-slate-400 mt-0.5">B.Tech CSE &amp; AI (1st Year)</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+            <div class="tile !p-3">
+              <div class="text-slate-400">XP Score</div>
+              <b id="inspXp" class="text-base text-violet-300">220</b>
+            </div>
+            <div class="tile !p-3">
+              <div class="text-slate-400">Math Coins</div>
+              <b id="inspCoins" class="text-base text-teal-300">240 ◈</b>
+            </div>
+            <div class="tile !p-3">
+              <div class="text-slate-400">Topics Done</div>
+              <b id="inspTopics" class="text-base text-amber-300">3 / 12</b>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2 text-xs">
+            <div class="font-extrabold text-teal-300">📌 Mastered Curriculum Branches:</div>
+            <div id="inspMasteredTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1.5 text-xs">
+            <div class="font-extrabold text-amber-300">🎬 Saved Reels &amp; Recent Activity:</div>
+            <div id="inspSavedReels" class="text-slate-300"></div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="awardBonusToStudent()" class="btn amber flex-1 text-xs">🎁 Send +50 Bonus XP</button>
+            <button onclick="openCertificate()" class="btn teal text-xs">📜 View Report</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB 2: REAL-TIME ACTIVITY LOG & REELS ENGAGEMENT -->
+    <section id="a-activity" class="aview hidden pt-5">
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="glass p-6">
+          <span class="tag text-teal-300">Live Telemetry Stream</span>
+          <h2 class="text-xl font-extrabold mt-2">⚡ Real-Time Student Action Feed</h2>
+          <p class="text-xs text-slate-400 mt-1">Every reel reaction, quiz check, topic completion, and voucher claim appears here automatically.</p>
+          <div id="admActivityFeed" class="mt-4 space-y-2.5 max-h-96 overflow-y-auto text-xs"></div>
+        </div>
+
+        <div class="glass p-6">
+          <span class="tag text-violet-300">Content Analytics</span>
+          <h2 class="text-xl font-extrabold mt-2">🎬 Funny Reels Engagement &amp; Quiz Accuracy</h2>
+          <div id="admReelsStats" class="mt-4 space-y-2.5 max-h-96 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB 3: 12 LABS & TOPIC MASTERY MATRIX -->
+    <section id="a-curriculum" class="aview hidden pt-5">
+      <div class="glass p-6">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <div>
+            <span class="tag text-teal-300">Syllabus Progress Matrix</span>
+            <h2 class="text-xl font-extrabold mt-2">📚 All 12 Math Labs — Student Mastery Status</h2>
+          </div>
+          <div class="text-xs text-slate-400">Click any topic to toggle mastery or assign as priority focus</div>
+        </div>
+        <div id="admTopicMatrix" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB 4: ARCADE, BLITZ & 7-DAY ROUTE MONITOR -->
+    <section id="a-arcade" class="aview hidden pt-5">
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="glass p-6">
+          <span class="tag text-amber-300">7-Day Study Route Tracker</span>
+          <h2 class="text-xl font-extrabold mt-2">▦ Student 7-Day Exam Route Progress</h2>
+          <div id="admPlanMonitor" class="grid sm:grid-cols-2 gap-2.5 mt-4 text-xs"></div>
+        </div>
+
+        <div class="glass p-6 space-y-4">
+          <span class="tag text-violet-300">Arcade &amp; Rewards Audit</span>
+          <h2 class="text-xl font-extrabold">🎮 Arcade Scores &amp; Claimed Vouchers</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="tile">
+              <span class="text-slate-400 block">Equation Synthesizer</span>
+              <b id="admSynStatus" class="text-teal-300 text-sm mt-1 block">Ready / Active</b>
+            </div>
+            <div class="tile">
+              <span class="text-slate-400 block">Proof Bug-Hunter</span>
+              <b id="admBugStatus" class="text-amber-300 text-sm mt-1 block">Chain Rule Module</b>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-950/85 border border-slate-800 text-xs">
+            <div class="font-extrabold text-teal-300 mb-2">🎟️ Student Claimed Reward Vouchers:</div>
+            <div id="admClaimedVouchers" class="space-y-1.5 text-slate-300">No vouchers redeemed yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB 5: QUESTS, REWARDS & TRIAL GOVERNANCE -->
+    <section id="a-controls" class="aview hidden pt-5">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="glass p-6 space-y-3">
+          <span class="tag text-amber-300">Trial Governance</span>
+          <h3 class="text-xl font-extrabold">90-Day Pro Max Trial Settings</h3>
+          <p class="text-xs text-slate-400">Adjust the active Pro Max trial window reflected immediately in the Student Portal.</p>
+          <select id="admTrialSelect" class="field">
+            <option value="90" selected>90 Days (3 Months Full Pro Max)</option>
+            <option value="60">60 Days (2 Months Pro Max)</option>
+            <option value="30">30 Days (1 Month Pro Max)</option>
+          </select>
+          <button onclick="saveAdmTrial()" class="btn amber w-full">Update Trial Duration</button>
+        </div>
+
+        <div class="glass p-6 space-y-3">
+          <span class="tag text-teal-300">Classroom Broadcast</span>
+          <h3 class="text-xl font-extrabold">Push Live Challenge to Students</h3>
+          <p class="text-xs text-slate-400">Broadcast a live banner quest directly to the Student Studio header.</p>
+          <input id="admQuestInput" class="field" value="Watch 2 Funny Reels & clear 1 Blitz round today for +75 XP!" />
+          <button onclick="sendAdmQuest()" class="btn primary w-full">📡 Broadcast to Student Portal</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Voucher Claim Modal -->
+  <div id="voucherModal" class="modal" onclick="if(event.target===this)closeModal('voucherModal')">
+    <div class="glass max-w-md w-full p-6 border-teal-400/40 text-center">
+      <div class="text-3xl">🎟️</div>
+      <h3 class="text-xl font-extrabold mt-2">Reward Voucher Generated</h3>
+      <p id="vTitle" class="text-xs text-slate-300 mt-1"></p>
+      <div id="vCode" class="mono text-lg p-3 rounded-xl mt-4 bg-white/5 border border-dashed border-teal-400/60 text-teal-300 font-bold"></div>
+      <button onclick="closeModal('voucherModal')" class="btn primary w-full mt-4">Done</button>
+    </div>
+  </div>
+
+  <!-- Mastery Certificate Modal -->
+  <div id="certModal" class="modal" onclick="if(event.target===this)closeModal('certModal')">
+    <div class="glass max-w-lg w-full p-6 border-violet-400/40 text-center">
+      <div class="text-3xl">🎓</div>
+      <span class="tag text-amber-300 mt-2 inline-block">Verified Progress Snapshot</span>
+      <h3 class="serif text-2xl font-bold mt-2">MathTok Mastery Report</h3>
+      <p id="certStudent" class="text-sm text-teal-300 font-bold mt-1"></p>
+      <p id="certStats" class="text-xs text-slate-300 mt-2 leading-relaxed"></p>
+      <button onclick="closeModal('certModal')" class="btn primary w-full mt-5">Close Report</button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 glass px-4 py-2.5 text-xs font-extrabold opacity-0 pointer-events-none transition-opacity z-50 border-teal-400/40"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const state = {
+      xp: 220,
+      coins: 240,
+      streak: 6,
+      trialDays: 90,
+      liveQuest: '',
+      claimed: [],
+      dailyClaimed: false,
+      mastered: new Set([0, 4, 8]),
+      completedDays: new Set([0, 1]),
+      savedReels: new Set([0]),
+      selectedStudentIdx: 0,
+      activityLog: [
+        { time: 'Just now', user: 'Mohammed Dahodwala', action: 'Logged into Student Studio (90-Day Pro Max Trial)', badge: 'SESSION' },
+        { time: '2 mins ago', user: 'Mohammed Dahodwala', action: 'Mastered Differential Calculus & Matrices Lab (+60 XP)', badge: 'LAB' },
+        { time: '5 mins ago', user: 'Mohammed Dahodwala', action: 'Bookmarked Reel #1: The "+ C" Jump-Scare on Exam Day', badge: 'REEL' },
+        { time: '9 mins ago', user: 'Priya Sharma', action: 'Cleared 60s Speed-Blitz Combo ×4 (+90 XP)', badge: 'BLITZ' },
+        { time: '14 mins ago', user: 'Aarav Patel', action: 'Completed Day 2: Differentiation & Chain Rule Lab', badge: 'ROUTE' }
+      ]
+    };
+
+    function logStudentActivity(action, badge = 'ACTIVITY') {
+      const user = ($('stuNameInput') && $('stuNameInput').value.trim()) || 'Mohammed Dahodwala';
+      state.activityLog.unshift({ time: 'Just now', user, action, badge });
+      if (!$('adminApp').classList.contains('hidden')) renderAdminDashboard();
+    }
+
+    function notify(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.style.opacity = 1;
+      clearTimeout(window.tt);
+      window.tt = setTimeout(() => (t.style.opacity = 0), 2500);
+    }
+    function openModal(id) { $(id).classList.add('show'); }
+    function closeModal(id) { $(id).classList.remove('show'); }
+
+    /* Overview Mini-Preview Wave */
+    function drawOverviewPreview() {
+      const c = $('ovCanvas');
+      if (!c) return;
+      const w = +$('ovFreq').value;
+      $('ovFreqVal').textContent = w.toFixed(1);
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#091126';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+      ctx.beginPath(); ctx.moveTo(0, c.height / 2); ctx.lineTo(c.width, c.height / 2); ctx.stroke();
+
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= c.width; px += 3) {
+        const x = (px / c.width) * Math.PI * 2;
+        const y = c.height / 2 - Math.sin(x * w) * 52;
+        px === 0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+    }
+
+    function openLoginGate(role = 'student') {
+      $('overviewPage').classList.add('hidden');
+      document.body.classList.add('nebula-mode');
+      $('loginGate').classList.remove('hidden');
+      setLoginRole(role);
+    }
+    function backToOverview() {
+      $('loginGate').classList.add('hidden');
+      $('studentApp').classList.add('hidden');
+      $('adminApp').classList.add('hidden');
+      document.body.classList.remove('nebula-mode');
+      $('overviewPage').classList.remove('hidden');
+      drawOverviewPreview();
+    }
+
+    function setLoginRole(role) {
+      const isStu = role === 'student';
+      $('studentLoginBox').classList.toggle('hidden', !isStu);
+      $('adminLoginBox').classList.toggle('hidden', isStu);
+      $('roleBtnStudent').className = isStu ? 'py-2.5 rounded-lg text-xs font-extrabold bg-violet-600 text-white cursor-pointer' : 'py-2.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white cursor-pointer';
+      $('roleBtnAdmin').className = !isStu ? 'py-2.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer' : 'py-2.5 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white cursor-pointer';
+    }
+
+    function loginAsStudent() {
+      const name = $('stuNameInput').value.trim() || 'Student Explorer';
+      const grade = $('stuGradeInput').value;
+      $('studentHeaderMeta').textContent = `${name} • ${grade}`;
+      $('trialBadge').textContent = `PRO MAX TRIAL · ${state.trialDays} DAYS LEFT`;
+      if (state.liveQuest) {
+        $('liveQuestText').textContent = state.liveQuest;
+        $('liveQuestBanner').classList.remove('hidden');
+      }
+      $('loginGate').classList.add('hidden');
+      $('adminApp').classList.add('hidden');
+      $('studentApp').classList.remove('hidden');
+      syncHud();
+      renderReel();
+      renderTopics();
+      drawPlotter();
+      runSims();
+      renderPlan();
+      renderRewards();
+    }
+
+    function loginAsAdmin() {
+      if ($('admPassInput').value !== 'apex2026') { notify('Use passcode: apex2026'); return; }
+      const admEmail = ($('admIdInput') && $('admIdInput').value.trim()) || 'faculty@mathtok.edu';
+      $('adminHeaderMeta').textContent = `${admEmail} • Full Student Telemetry, Progress & Curriculum Control`;
+      $('loginGate').classList.add('hidden');
+      $('studentApp').classList.add('hidden');
+      $('adminApp').classList.remove('hidden');
+      renderAdminDashboard();
+    }
+
+    function goAdmin(id, btn) {
+      document.querySelectorAll('.aview').forEach(v => v.classList.add('hidden'));
+      $(id).classList.remove('hidden');
+      document.querySelectorAll('[data-aview]').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAdminDashboard();
+    }
+
+    function getCohortStudents() {
+      const liveName = ($('stuNameInput') && $('stuNameInput').value.trim()) || 'Mohammed Dahodwala';
+      const liveGrade = ($('stuGradeInput') && $('stuGradeInput').value) || 'B.Tech CSE & AI (1st Year)';
+      return [
+        {
+          name: liveName,
+          grade: liveGrade,
+          online: true,
+          xp: state.xp,
+          coins: state.coins,
+          streak: state.streak,
+          masteredIdx: Array.from(state.mastered),
+          savedReels: Array.from(state.savedReels).map(i => reelsData[i] ? reelsData[i].title : 'Reel #' + (i + 1)),
+          daysDone: state.completedDays.size
+        },
+        {
+          name: 'Priya Sharma',
+          grade: 'Class 12 Mathematics',
+          online: true,
+          xp: 410,
+          coins: 315,
+          streak: 11,
+          masteredIdx: [0, 1, 4, 5, 7],
+          savedReels: ['Chain Rule: Calculus Has Layers Like an Onion', '8 ÷ 2(2 + 2) = ? (1 vs 16 Comment War)'],
+          daysDone: 5
+        },
+        {
+          name: 'Aarav Patel',
+          grade: 'B.Tech / B.Sc. Graduation',
+          online: false,
+          xp: 350,
+          coins: 190,
+          streak: 8,
+          masteredIdx: [4, 5, 8, 9, 11],
+          savedReels: ['Gradient Descent with Learning Rate = 9.9', 'Eigenvectors: The Only Cool Kids Who Don’t Rotate'],
+          daysDone: 4
+        },
+        {
+          name: 'Sneha Nair',
+          grade: 'Class 11 Mathematics',
+          online: true,
+          xp: 185,
+          coins: 160,
+          streak: 4,
+          masteredIdx: [0, 1, 3],
+          savedReels: ['Dividing by Zero vs Approaching Zero'],
+          daysDone: 2
+        }
+      ];
+    }
+
+    function selectAdminStudent(idx) {
+      state.selectedStudentIdx = idx;
+      renderAdminDashboard();
+    }
+
+    function awardBonusToStudent() {
+      state.xp += 50;
+      state.coins += 25;
+      syncHud();
+      logStudentActivity('Faculty Admin awarded +50 Bonus XP & +25 ◈', 'REWARD');
+      renderAdminDashboard();
+      notify('Sent +50 Bonus XP & +25 ◈ to student!');
+    }
+
+    function renderAdminDashboard() {
+      const students = getCohortStudents();
+      const query = (($('admStudentSearch') && $('admStudentSearch').value) || '').toLowerCase();
+      const filtered = students.map((s, idx) => ({ ...s, idx })).filter(s => s.name.toLowerCase().includes(query) || s.grade.toLowerCase().includes(query));
+
+      // Top KPIs synced with live student state
+      $('admLiveXpCoins').textContent = `${state.xp} XP • ${state.coins} ◈`;
+      $('admLiveStreak').textContent = `🔥 ${state.streak}-Day Active Streak`;
+      $('admLiveMastery').textContent = `${state.mastered.size} / 12 Branches`;
+      $('admLiveReels').textContent = `${reelsData.length} Reels • ${state.savedReels.size} Saved`;
+      $('admTrialStatus').textContent = `Pro Max Trial: ${state.trialDays} Days Active`;
+
+      // Roster list
+      $('admRosterList').innerHTML = filtered.map(s => `
+        <div onclick="selectAdminStudent(${s.idx})" class="tile cursor-pointer flex flex-wrap items-center justify-between gap-3 ${s.idx === state.selectedStudentIdx ? '!border-amber-400 bg-amber-400/10' : ''}">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${s.online ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+              <b class="text-sm text-white">${s.name}</b>
+              ${s.idx === 0 ? '<span class="px-2 py-0.5 rounded bg-violet-500/25 text-violet-200 text-[10px] font-bold">ACTIVE SESSION</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${s.grade} • Route: ${s.daysDone}/7 Days</div>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded-lg bg-white/5 text-violet-300">⚡ ${s.xp} XP</span>
+            <span class="px-2.5 py-1 rounded-lg bg-teal-400/10 text-teal-300">📚 ${s.masteredIdx.length}/12</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Deep-dive inspector
+      const sel = students[state.selectedStudentIdx] || students[0];
+      $('inspName').textContent = sel.name;
+      $('inspGrade').textContent = sel.grade;
+      $('inspBadge').textContent = sel.online ? '● ONLINE NOW' : '○ OFFLINE';
+      $('inspBadge').className = sel.online
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-700 text-slate-300';
+      $('inspXp').textContent = sel.xp;
+      $('inspCoins').textContent = sel.coins + ' ◈';
+      $('inspTopics').textContent = `${sel.masteredIdx.length} / 12`;
+
+      $('inspMasteredTags').innerHTML = sel.masteredIdx.length
+        ? sel.masteredIdx.map(i => `<span class="px-2.5 py-1 rounded-lg bg-teal-400/15 border border-teal-400/30 text-teal-200 text-[11px] font-bold">✓ ${topics[i].name}</span>`).join('')
+        : '<span class="text-slate-400">No topics completed yet.</span>';
+
+      $('inspSavedReels').innerHTML = sel.savedReels.length
+        ? sel.savedReels.map(t => `<div class="py-0.5">• ${t}</div>`).join('')
+        : 'No reels bookmarked yet.';
+
+      // Real-time activity feed
+      $('admActivityFeed').innerHTML = state.activityLog.map(item => `
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-start justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-black mr-1.5">${item.badge}</span>
+            <b class="text-teal-300">${item.user}:</b> <span class="text-slate-200">${item.action}</span>
+          </div>
+          <span class="text-[10px] text-slate-400 whitespace-nowrap">${item.time}</span>
+        </div>
+      `).join('');
+
+      // Reels analytics
+      $('admReelsStats').innerHTML = reelsData.map((r, idx) => `
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-extrabold text-teal-300 uppercase">${r.stage}</div>
+            <div class="font-bold text-white mt-0.5">#${idx + 1} ${r.title}</div>
+          </div>
+          <div class="text-right text-[11px] font-bold whitespace-nowrap">
+            <span class="text-pink-300">❤️ ${r.likes}</span> • <span class="text-amber-300">😂 ${r.laughs}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 12 Labs Matrix
+      $('admTopicMatrix').innerHTML = topics.map((t, i) => {
+        const done = state.mastered.has(i);
+        return `
+          <div class="tile flex flex-col justify-between ${done ? '!border-teal-400 bg-teal-400/10' : ''}">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="text-[10px] font-extrabold text-violet-300 uppercase">${t.stage}</span>
+                <span class="text-[10px] font-black ${done ? 'text-teal-300' : 'text-amber-300'}">${done ? '✓ MASTERED' : 'IN PROGRESS'}</span>
+              </div>
+              <div class="font-bold text-sm text-white mt-1">${t.name}</div>
+              <p class="text-[11px] text-slate-400 mt-1">${t.exp}</p>
+            </div>
+            <button onclick="adminToggleTopic(${i})" class="btn ${done ? 'ghost' : 'teal'} w-full mt-3 text-[11px]">
+              ${done ? 'Reset Topic Status' : 'Mark Verified for Student'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // 7-Day Route Monitor
+      const schedule = [
+        ['Day 1', 'Funny Reels + Slope Warmup'],
+        ['Day 2', 'Differentiation & Chain Rule Lab'],
+        ['Day 3', 'Integral Area & Live Plotter'],
+        ['Day 4', 'Spaced Recall + Proof Bug-Hunter'],
+        ['Day 5', 'Matrices, Vectors & Eigenvalues'],
+        ['Day 6', 'Bayes Probability & ML Descent'],
+        ['Day 7', 'Calm Recap & Mastery Certificate']
+      ];
+      $('admPlanMonitor').innerHTML = schedule.map(([d, task], idx) => {
+        const done = state.completedDays.has(idx);
+        return `
+          <div class="p-3 rounded-xl border ${done ? 'bg-teal-400/10 border-teal-400/50' : 'bg-white/5 border-white/10'}">
+            <div class="flex justify-between font-extrabold text-teal-300">
+              <span>${d}</span>
+              <span>${done ? '✓ Completed' : 'Pending'}</span>
+            </div>
+            <div class="font-bold text-white mt-1">${task}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Claimed Vouchers
+      $('admClaimedVouchers').innerHTML = state.claimed.length
+        ? state.claimed.map(c => `<div class="flex justify-between py-1 border-b border-slate-800"><span>${c.title}</span><span class="mono text-teal-300">${c.code}</span></div>`).join('')
+        : 'No vouchers redeemed yet.';
+    }
+
+    function adminToggleTopic(i) {
+      if (state.mastered.has(i)) state.mastered.delete(i);
+      else {
+        state.mastered.add(i);
+        logStudentActivity(`Faculty verified mastery in ${topics[i].name}`, 'ADMIN');
+      }
+      syncHud();
+      renderAdminDashboard();
+    }
+
+    function logout() {
+      $('studentApp').classList.add('hidden');
+      $('adminApp').classList.add('hidden');
+      $('loginGate').classList.remove('hidden');
+    }
+
+    function saveAdmTrial() {
+      state.trialDays = +$('admTrialSelect').value;
+      notify(`Updated trial duration to ${state.trialDays} days.`);
+    }
+    function sendAdmQuest() {
+      state.liveQuest = $('admQuestInput').value.trim();
+      notify('Live Quest broadcast sent to Student Portal!');
+    }
+    function claimLiveQuest() {
+      state.xp += 75;
+      state.liveQuest = '';
+      $('liveQuestBanner').classList.add('hidden');
+      syncHud();
+      notify('Claimed +75 XP from Faculty Quest!');
+    }
+
+    function syncHud() {
+      $('xp').textContent = state.xp;
+      $('coins').textContent = state.coins;
+      $('streak').textContent = state.streak;
+      $('rewardWallet').textContent = state.coins + ' ◈';
+      $('masteredCount').textContent = `${state.mastered.size} / 12`;
+    }
+
+    function openCertificate() {
+      $('certStudent').textContent = $('studentHeaderMeta').textContent;
+      $('certStats').textContent = `Earned ${state.xp} XP • ${state.coins} Math Coins • ${state.mastered.size}/12 Curriculum Branches Mastered • ${state.streak}-Day Study Streak.`;
+      openModal('certModal');
+    }
+
+    function go(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $(id).classList.add('active');
+      document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 's-topics') drawTopicLab();
+      if (id === 's-plotter') drawPlotter();
+      if (id === 's-rewards') renderRewards();
+    }
+
+    /* Pomodoro Focus Timer in Header */
+    let pomoSeconds = 25 * 60, pomoRunning = false, pomoInterval = null;
+    function togglePomodoro() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        notify('Focus timer paused.');
+      } else {
+        pomoRunning = true;
+        notify('25-minute deep focus timer started!');
+        pomoInterval = setInterval(() => {
+          pomoSeconds--;
+          const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+          const s = String(pomoSeconds % 60).padStart(2, '0');
+          $('pomoDisplay').textContent = `${m}:${s}`;
+          if (pomoSeconds <= 0) {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            pomoSeconds = 25 * 60;
+            state.xp += 50;
+            syncHud();
+            notify('Focus session complete! +50 XP earned!');
+          }
+        }, 1000);
+      }
+    }
+
+    /* ==================== FUNNY & INTERACTIVE MATH REELS ENGINE ==================== */
+    const reelsData = [
+      {
+        stage: 'Class 12 • Calculus',
+        vibe: '😂 Exam Trauma Meme',
+        title: 'The "+ C" Jump-Scare on Exam Day',
+        hook: '"You solved a 2-page integral cleanly... and lost 1 mark for forgetting + C."',
+        sticker: '∫ 2x dx = x² + C',
+        joke: 'Differentiation is like shredding a document—all constants vanish into thin air. When you glue it back together with integration, you have no idea if there was a +7 or +999 hiding in there, so "+ C" is your legal witness protection!',
+        rule: 'Every indefinite integral represents a family of vertical shifts: ∫ f(x)dx = F(x) + C.',
+        q: 'If d/dx(x³ + 42) = 3x², what is ∫ 3x² dx?',
+        opts: ['x³ + C', '3x³', 'x³ + 42 only', '6x + C'],
+        ans: 0,
+        likes: 412,
+        laughs: 189,
+        type: 'plusc',
+        comments: [
+          { user: 'Aarav (B.Tech)', text: 'My professor has a stamp just for "+ C" in red ink 😭' },
+          { user: 'Priya (Class 12)', text: 'The floating curves animation made vertical shift click instantly!' }
+        ]
+      },
+      {
+        stage: 'Graduation • ML Math',
+        vibe: '🚀 Chaos Comedy',
+        title: 'Gradient Descent with Learning Rate = 9.9',
+        hook: '"Trying to reach the valley floor in one giant leap and launching into Mars orbit."',
+        sticker: 'w ← w − α∇L(w)',
+        joke: 'Imagine walking down a foggy mountain blindfolded. Tiny steps (α = 0.01) take forever; giant parkour leaps (α = 9.9) bounce you violently from cliff to cliff until your loss hits NaN!',
+        rule: 'Learning rate α scales the negative gradient step to converge smoothly to a local minimum.',
+        q: 'What happens when learning rate α is way too large?',
+        opts: ['Overshoots & diverges', 'Freezes at start', 'Always finds global min', 'Turns into a matrix'],
+        ans: 0,
+        likes: 538,
+        laughs: 274,
+        type: 'gd',
+        comments: [
+          { user: 'Rohan (AI Lab)', text: 'Literally my neural net loss curve at 2 AM yesterday 💀' }
+        ]
+      },
+      {
+        stage: 'Class 12 • Chain Rule',
+        vibe: '🧅 Shrek Pedagogy',
+        title: 'Chain Rule: Calculus Has Layers Like an Onion',
+        hook: '"Peel the outer shell first, keep the inside raw, then multiply by the inner derivative."',
+        sticker: 'd/dx f(g(x)) = f\'(g(x))·g\'(x)',
+        joke: 'Students always try to differentiate inside and outside at the same time—like biting into an unpeeled onion. Peel the power outside first, leave (2x + 1) untouched inside, then multiply by 2!',
+        rule: 'Outer derivative evaluated at inner function, multiplied by inner derivative.',
+        q: 'What is d/dx [ sin(5x) ]?',
+        opts: ['5·cos(5x)', 'cos(5x)', 'cos(5)', '-5·sin(5x)'],
+        ans: 0,
+        likes: 389,
+        laughs: 162,
+        type: 'chain',
+        comments: [
+          { user: 'Sneha (Class 12)', text: 'Never forgetting the unpeeled onion analogy again 😂' }
+        ]
+      },
+      {
+        stage: 'Graduation • Linear Algebra',
+        vibe: '🕺 Matrix Flex',
+        title: 'Eigenvectors: The Only Cool Kids Who Don’t Rotate',
+        hook: '"Everyone else gets twisted by matrix A; eigenvectors just stretch and keep their vibe."',
+        sticker: 'A·v = λ·v',
+        joke: 'When a 2D matrix transforms the entire plane, 99% of vectors get spun around dizzyingly. Eigenvectors refuse to turn—they only scale longer or shorter by factor λ!',
+        rule: 'An eigenvector v satisfies Av = λv, keeping its original direction under linear map A.',
+        q: 'If Av = 3v, what is the eigenvalue λ?',
+        opts: ['3', '0', '1/3', 'v'],
+        ans: 0,
+        likes: 461,
+        laughs: 205,
+        type: 'eigen',
+        comments: [
+          { user: 'Dev (CSE)', text: 'Watch the green vector stay locked on its line while the purple one spins!' }
+        ]
+      },
+      {
+        stage: 'Class 11 • Limits',
+        vibe: '🚫 Illegal Math',
+        title: 'Dividing by Zero vs Approaching Zero',
+        hook: '"x = 0 crashes the universe. x → 0.00001 sneaks past security."',
+        sticker: 'lim(x→0) sin(x)/x = 1',
+        joke: 'Plugging 0 into sin(x)/x gives 0/0 (indeterminate chaos). Limits are like leaning over a cliff railing without jumping—you see the height is 1 even though the bridge plank at 0 is missing!',
+        rule: 'A limit describes the value f(x) approaches as x gets arbitrarily close to a point.',
+        q: 'What is lim(x→0) sin(x)/x in radians?',
+        opts: ['1', '0', '∞', 'Undefined'],
+        ans: 0,
+        likes: 344,
+        laughs: 141,
+        type: 'limit',
+        comments: [
+          { user: 'Kabir (Class 11)', text: 'The cliff railing analogy actually makes limits super clear.' }
+        ]
+      },
+      {
+        stage: 'Class 12 • Bayes',
+        vibe: '🕵️ Detective Plot Twist',
+        title: 'Why a 99% Accurate Test Can Still Be Wrong 50% of the Time',
+        hook: '"Base-rate neglect: the ultimate plot twist in probability!"',
+        sticker: 'P(A|B) = P(B|A)P(A)/P(B)',
+        joke: 'If a rare bug affects 1 in 100 people and your detector has a 1% false-alarm rate, testing 100 people catches 1 true case and 1 false alarm—so a positive beep is literally a 50/50 coin flip!',
+        rule: 'Always weight test accuracy by the prior prevalence P(A) of the event.',
+        q: 'Bayes theorem updates prior probability using what?',
+        opts: ['New evidence likelihood', 'Magic guessing', 'Determinants', 'Standard deviation'],
+        ans: 0,
+        likes: 492,
+        laughs: 218,
+        type: 'bayes',
+        comments: [
+          { user: 'Ananya (Data Sci)', text: 'Base rate neglect gets everyone in interviews too!' }
+        ]
+      },
+      {
+        stage: 'Insta Reels • @daily_math_memes',
+        vibe: '💀 Proof by Intimidation',
+        title: '"Left as an Exercise to the Reader"',
+        hook: '"Textbook skips 15 lines of dense calculus and calls it trivial."',
+        sticker: '∴ Proof is trivial ■',
+        joke: 'Authors really write "The rest follows immediately" right after jumping from basic algebra to a 4-dimensional tensor identity. Meanwhile you are staring at page 42 at 2 AM questioning your entire degree!',
+        rule: 'When textbooks skip steps, check for hidden substitutions, triangle inequality, or integration by parts.',
+        q: 'What does "trivial" usually mean in a math textbook?',
+        opts: ['2 pages of scratch work', '1+1 = 2', 'No proof exists', 'Skip the exam'],
+        ans: 0,
+        likes: 842,
+        laughs: 419,
+        type: 'plusc',
+        comments: [
+          { user: '@daily_math_memes', text: 'Proof by "trust me bro, I am the author" 💀' },
+          { user: 'Riya (B.Sc. Math)', text: 'Every Real Analysis textbook ever written!' }
+        ]
+      },
+      {
+        stage: 'IG & YT • @mathmemes',
+        vibe: '👷 Engineers vs Math',
+        title: 'Engineers Rounding π = e = 3 & sin(x) = x',
+        hook: '"Pure math: ∀ε > 0 ∃δ > 0. Civil engineer: π = 3, e = 3, ship the bridge!"',
+        sticker: 'π = e = √g = 3',
+        joke: 'Mathematicians spend 40 pages proving a solution exists and is unique. Engineers take the first term of the Taylor series, round π to 3, multiply by a safety factor of 4, and go to lunch.',
+        rule: 'Small-angle approximation sin(x) ≈ x holds accurately when x is small (in radians).',
+        q: 'For very small angles x (in radians), sin(x) is approximately equal to:',
+        opts: ['x', '1', 'x²', 'π'],
+        ans: 0,
+        likes: 965,
+        laughs: 512,
+        type: 'limit',
+        comments: [
+          { user: '@mathmemes', text: 'sin(x) = x, tan(x) = x, cos(x) = 1. Engineering complete.' },
+          { user: 'Siddharth (Mech)', text: 'Hey, if it holds up the bridge, it works!' }
+        ]
+      },
+      {
+        stage: 'YT Shorts • @blackpenredpen',
+        vibe: '🚫 Illegal Math Tricks',
+        title: 'Cursed Cancellations That Somehow Work',
+        hook: '"16 / 64 → cancel the 6s → 1 / 4. Don’t show this to your professor!"',
+        sticker: '1̶6 / 6̶4 = 1/4 | sin(x)/n = 6',
+        joke: 'Canceling digits in 16/64 = 1/4, 19/95 = 1/5, or canceling the "n" in sin(x)/n = six = 6 is 100% illegal algebra—yet these four "anomalous fractions" actually give the right simplified value!',
+        rule: 'Only common multiplicative factors cancel in fractions, never individual digits.',
+        q: 'Which other fraction gives the right answer if you "illegally" cancel the 9s?',
+        opts: ['19 / 95 (= 1/5)', '19 / 92', '29 / 91', '39 / 94'],
+        ans: 0,
+        likes: 1120,
+        laughs: 630,
+        type: 'chain',
+        comments: [
+          { user: '@blackpenredpen', text: 'Task failed successfully! Subscribe for more whiteboard speedruns.' },
+          { user: 'Arjun (CSE)', text: 'Imagine writing sin(x)/n = six = 6 on a midsem paper 😭' }
+        ]
+      },
+      {
+        stage: 'Insta Reels • @andymath',
+        vibe: '📐 60s Geometry Puzzle',
+        title: 'Find the Area of the Shaded Region',
+        hook: '"Square of side 10 with an inscribed quarter-circle—solve in 30 seconds!"',
+        sticker: 'Area = 25π − 50',
+        joke: 'Every @andymath reel starts with an innocent-looking shaded lens inside a square and ends with one genius auxiliary line that turns 10 minutes of trig into 2 lines of arithmetic.',
+        rule: 'Area of half-lens = Quarter-circle area − Right triangle area = 25π − 50.',
+        q: 'What is the area of a quarter-circle with radius r = 10?',
+        opts: ['25π', '100π', '50π', '10π'],
+        ans: 0,
+        likes: 734,
+        laughs: 198,
+        type: 'eigen',
+        comments: [
+          { user: '@andymath', text: 'Draw that diagonal line and watch the magic happen!' }
+        ]
+      },
+      {
+        stage: 'YT Shorts • @tomrocksmaths',
+        vibe: '🎓 Oxford Street Challenge',
+        title: '31¹¹ vs 17¹⁴ — No Calculator Allowed!',
+        hook: '"Oxford admissions street question that stumps 90% of passersby."',
+        sticker: '31¹¹ < 2⁵⁵ < 2⁵⁶ < 17¹⁴',
+        joke: 'Nobody is computing 31¹¹ by hand on the street. The viral trick: sandwich both numbers around powers of 2! Since 31 < 32 = 2⁵, 31¹¹ < 2⁵⁵. Meanwhile 17 > 16 = 2⁴, so 17¹⁴ > 2⁵⁶!',
+        rule: 'Compare huge exponentials by bounding bases with nearby powers of 2.',
+        q: 'Which number is larger without using a calculator?',
+        opts: ['17¹⁴', '31¹¹', 'They are equal', 'Cannot be compared'],
+        ans: 0,
+        likes: 815,
+        laughs: 244,
+        type: 'gd',
+        comments: [
+          { user: '@tomrocksmaths', text: 'Powers of 2 are the ultimate street-math cheat code!' }
+        ]
+      },
+      {
+        stage: 'IG & YT • @goharkhan',
+        vibe: '🔥 Comment War Bait',
+        title: '8 ÷ 2(2 + 2) = ? (1 vs 16 Comment War)',
+        hook: '"12,000 comments fighting over PEMDAS vs implicit multiplication."',
+        sticker: '8 ÷ 2(2 + 2) = 16 or 1?',
+        joke: 'Post this equation on Instagram Reels or YouTube Shorts and grab popcorn. Standard left-to-right PEMDAS/BODMAS gives (8 ÷ 2) × 4 = 16, while old-school implicit juxtaposition treats 2(4) as grouped first = 1!',
+        rule: 'In modern standard order of operations (PEMDAS/BODMAS), ÷ and × have equal priority left-to-right → 16.',
+        q: 'Evaluating (8 ÷ 2) × (2 + 2) strictly left-to-right gives:',
+        opts: ['16', '1', '8', '4'],
+        ans: 0,
+        likes: 1490,
+        laughs: 845,
+        type: 'bayes',
+        comments: [
+          { user: '@goharkhan', text: 'Pro exam tip: just write a proper fraction bar and avoid the drama!' },
+          { user: 'Neha (1st Year)', text: 'Two calculators sitting next to each other literally gave 1 and 16 😂' }
+        ]
+      }
+    ];
+    let curReel = 0, reelAnimTick = 0;
+
+    function renderReel() {
+      const r = reelsData[curReel];
+      $('reelStageBadge').textContent = r.stage;
+      $('reelVibeBadge').textContent = r.vibe;
+      $('reelIndexLabel').textContent = `${curReel + 1} / ${reelsData.length}`;
+      $('reelTitle').textContent = r.title;
+      $('reelHook').textContent = r.hook;
+      $('reelStickerOverlay').textContent = r.sticker;
+      $('reelJoke').textContent = r.joke;
+      $('reelRule').textContent = r.rule;
+      $('reelLikes').textContent = r.likes;
+      $('reelLaughs').textContent = r.laughs;
+      $('reelSaveBtn').textContent = state.savedReels.has(curReel) ? '🔖 Saved ✓' : '🔖 Save';
+
+      $('reelQuizQ').textContent = r.q;
+      $('reelQuizFeedback').textContent = '';
+      $('reelQuizOpts').innerHTML = r.opts.map((o, idx) => `
+        <button onclick="answerReelQuiz(${idx === r.ans})" class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-700 hover:border-teal-400 text-left text-xs font-bold cursor-pointer">${o}</button>
+      `).join('');
+
+      $('reelPlaylist').innerHTML = reelsData.map((item, idx) => `
+        <button onclick="jumpReel(${idx})" class="w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-center justify-between ${idx === curReel ? 'bg-violet-600/25 border-violet-400 text-white' : 'bg-white/5 border-white/10 text-slate-300 hover:border-violet-400/50'}">
+          <div>
+            <div class="text-[10px] font-extrabold text-teal-300 uppercase">${item.stage} • ${item.vibe}</div>
+            <div class="text-xs font-bold mt-0.5">${item.title}</div>
+          </div>
+          <span class="text-xs font-bold">${idx === curReel ? '▶ Playing' : 'Watch'}</span>
+        </button>
+      `).join('');
+
+      $('reelComments').innerHTML = r.comments.map(c => `
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+          <b class="text-teal-300">${c.user}:</b> <span class="text-slate-200">${c.text}</span>
+        </div>
+      `).join('');
+    }
+
+    function jumpReel(i) { curReel = i; renderReel(); }
+    function nextReel() { curReel = (curReel + 1) % reelsData.length; renderReel(); }
+    function prevReel() { curReel = (curReel - 1 + reelsData.length) % reelsData.length; renderReel(); }
+    function reactReel(kind) {
+      if (kind === 'like') { reelsData[curReel].likes++; state.xp += 5; }
+      else { reelsData[curReel].laughs++; state.xp += 5; }
+      syncHud();
+      renderReel();
+      notify(kind === 'like' ? '❤️ Liked Reel (+5 XP)' : '😂 Haha Reacted (+5 XP)');
+    }
+    function saveReel() {
+      if (state.savedReels.has(curReel)) state.savedReels.delete(curReel);
+      else { state.savedReels.add(curReel); notify('🔖 Reel bookmarked to your study vault!'); }
+      renderReel();
+    }
+    function answerReelQuiz(ok) {
+      if (ok) {
+        state.xp += 20; state.coins += 10; syncHud();
+        logStudentActivity(`Answered Reel #${curReel + 1} Quiz correctly (+20 XP)`, 'REEL');
+        $('reelQuizFeedback').textContent = '🎉 Spot on! +20 XP & +10 ◈ earned!';
+      } else {
+        $('reelQuizFeedback').textContent = '😅 Almost! Re-read the Comedy Breakdown above and try again.';
+      }
+    }
+    function postReelComment() {
+      const txt = $('reelCommentInput').value.trim();
+      if (!txt) return;
+      const user = $('stuNameInput').value.trim() || 'Student';
+      reelsData[curReel].comments.unshift({ user, text: txt });
+      $('reelCommentInput').value = '';
+      state.xp += 10; syncHud();
+      renderReel();
+      notify('Comment posted (+10 XP)!');
+    }
+
+    /* Animated Reel Stage Loop */
+    function animateReelCanvas() {
+      const c = $('reelCanvas');
+      if (c && !$('s-reels').classList.contains('hidden')) {
+        reelAnimTick += 0.04;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#040814';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const type = reelsData[curReel].type;
+        const ox = c.width / 2, oy = c.height / 2;
+
+        if (type === 'plusc') {
+          [-35, 0, 35].forEach((offset, idx) => {
+            ctx.strokeStyle = idx === 1 ? '#2dd4bf' : 'rgba(139, 92, 246, 0.55)';
+            ctx.lineWidth = idx === 1 ? 3 : 2;
+            ctx.beginPath();
+            for (let px = 40; px <= c.width - 40; px += 4) {
+              const x = (px - ox) / 45;
+              const y = oy - (x * x * 12) + offset + Math.sin(reelAnimTick + idx) * 8;
+              px === 40 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+            }
+            ctx.stroke();
+          });
+        } else if (type === 'gd') {
+          ctx.strokeStyle = '#8b5cf6';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let px = 40; px <= c.width - 40; px += 4) {
+            const x = (px - ox) / 55;
+            const y = oy + 55 - x * x * 14;
+            px === 40 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+          }
+          ctx.stroke();
+          const bx = Math.sin(reelAnimTick * 1.6) * 2.4;
+          const bpx = ox + bx * 55;
+          const bpy = oy + 55 - bx * bx * 14;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(bpx, bpy, 8, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'eigen') {
+          ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+          ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(c.width, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, c.height); ctx.stroke();
+          const scale = 70 + Math.sin(reelAnimTick) * 25;
+          ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + scale, oy - scale * 0.5); ctx.stroke();
+          ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(reelAnimTick) * 75, oy + Math.sin(reelAnimTick) * 75); ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let px = 20; px <= c.width - 20; px += 3) {
+            const x = (px - ox) / 22;
+            const val = Math.abs(x) < 0.05 ? 1 : Math.sin(x + Math.sin(reelAnimTick) * 0.4) / x;
+            const y = oy + 30 - val * 85;
+            px === 20 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+          }
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(animateReelCanvas);
+    }
+
+    /* 12 Math Topics */
+    const topics = [
+      { stage: 'Class 11', name: 'Functions & Graphs', exp: 'Mapping inputs x to outputs f(x) reveals symmetry, growth, and domain limits.', life: 'Pricing models, signal filters, and software APIs.', hint: 'Check vertical line test: every x maps to at most one y.' },
+      { stage: 'Class 11', name: 'Trigonometry & Waves', exp: 'Sine and cosine describe periodic oscillations around a unit circle.', life: 'AC electricity, sound waves, and robotics kinematics.', hint: 'Remember sin²θ + cos²θ = 1 on the unit circle.' },
+      { stage: 'Class 11', name: 'Complex Numbers', exp: 'Imaginary unit i rotates vectors by 90° in the Argand plane.', life: 'Electrical impedance, Fourier transforms, and signal processing.', hint: 'Euler formula: e^(iθ) = cosθ + i·sinθ.' },
+      { stage: 'Class 11', name: 'Permutations & Binomial', exp: 'Counting arrangements and expanding (a + b)^n systematically.', life: 'Combinatorics, network routing, and algorithm analysis.', hint: 'nCr selects groups without order; nPr counts ordered arrangements.' },
+      { stage: 'Class 12', name: 'Differential Calculus', exp: 'Instantaneous rate of change f\'(x) measures how fast a curve rises or falls.', life: 'Finds maxima/minima in engineering design and physics motion.', hint: 'Power rule: d/dx(xⁿ) = n·xⁿ⁻¹.' },
+      { stage: 'Class 12', name: 'Integral Calculus', exp: 'Accumulates continuous quantities like area under a curve or total work.', life: 'Calculates cumulative charge, fluid volume, and probability mass.', hint: 'Always include + C for indefinite integrals!' },
+      { stage: 'Class 12', name: 'Vectors & 3D Geometry', exp: 'Direction + magnitude arrows and dot/cross products in space.', life: 'Drives 3D game physics, drone navigation, and force balance.', hint: 'Dot product = 0 means two non-zero vectors are perpendicular.' },
+      { stage: 'Class 12', name: 'Probability & Bayes', exp: 'Quantifies uncertainty and updates beliefs when new evidence arrives.', life: 'Core to medical testing accuracy, spam filters, and risk models.', hint: 'P(A|B) = P(B|A)·P(A) / P(B).' },
+      { stage: 'Graduation', name: 'Matrices & Eigenvalues', exp: 'Linear maps stretch or rotate space; eigenvectors stay on their span.', life: 'Powers PCA data compression, Google PageRank, and graphics.', hint: 'Solve det(A − λI) = 0 to find eigenvalues λ.' },
+      { stage: 'Graduation', name: 'Differential Equations', exp: 'Relates a function to its own derivatives across time or space.', life: 'Models population dynamics, circuits, springs, and epidemics.', hint: 'Separate variables dy/y = k·dx for exponential growth/decay.' },
+      { stage: 'Graduation', name: 'Multivariable & Vector Calc', exp: 'Partial derivatives and gradients measure slope across multiple variables.', life: 'Central to thermodynamics, fluid mechanics, and neural networks.', hint: 'The gradient vector ∇f points in the direction of steepest ascent.' },
+      { stage: 'Graduation', name: 'Discrete Math & ML Math', exp: 'Graphs, logic, and gradient descent optimize weights on loss surfaces.', life: 'Forms the backbone of computer science, AI training, and optimization.', hint: 'Gradient descent updates w ← w − α·∇L(w).' }
+    ];
+    let curTopicIdx = 4;
+
+    function renderTopics() {
+      $('topicGrid').innerHTML = topics.map((t, i) => `
+        <button onclick="selectTopic(${i})" class="tile text-left cursor-pointer ${i === curTopicIdx ? '!border-teal-400 bg-teal-400/10' : ''}">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-extrabold text-violet-300 uppercase">${t.stage}</span>
+            ${state.mastered.has(i) ? '<span class="text-[10px] text-teal-300 font-bold">✓ Mastered</span>' : ''}
+          </div>
+          <div class="font-bold text-sm mt-1">${t.name}</div>
+        </button>
+      `).join('');
+      selectTopic(curTopicIdx);
+    }
+
+    function selectTopic(i) {
+      curTopicIdx = i;
+      const t = topics[i];
+      $('activeTopicStage').textContent = `${t.stage} • Interactive Reel & Lab`;
+      $('activeTopicTitle').textContent = t.name;
+      $('activeTopicExplain').textContent = t.exp;
+      $('activeTopicRealLife').innerHTML = `<b>Real-Life &amp; Career Link:</b> ${t.life}`;
+      $('topicHintBox').classList.add('hidden');
+      drawTopicLab();
+    }
+
+    function revealTopicHint() {
+      $('topicHintBox').textContent = '💡 Intuition Hint: ' + topics[curTopicIdx].hint;
+      $('topicHintBox').classList.remove('hidden');
+    }
+
+    function drawTopicLab() {
+      const k = +$('paramSlider').value;
+      $('paramRead').textContent = k.toFixed(1);
+      const c = $('topicCanvas'), x = c.getContext('2d');
+      x.clearRect(0, 0, c.width, c.height);
+      x.fillStyle = '#050b18';
+      x.fillRect(0, 0, c.width, c.height);
+      x.strokeStyle = 'rgba(148,163,184,0.12)';
+      for (let gx = 0; gx < c.width; gx += 40) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, c.height); x.stroke(); }
+      for (let gy = 0; gy < c.height; gy += 40) { x.beginPath(); x.moveTo(0, gy); x.lineTo(c.width, gy); x.stroke(); }
+
+      x.strokeStyle = '#2dd4bf';
+      x.lineWidth = 3;
+      x.beginPath();
+      for (let px = 0; px <= c.width; px += 4) {
+        const norm = (px - c.width / 2) / 70;
+        const val = Math.sin(norm * k) * 65 + Math.cos(norm * 0.6) * 20;
+        const py = c.height / 2 - val;
+        px === 0 ? x.moveTo(px, py) : x.lineTo(px, py);
+      }
+      x.stroke();
+    }
+
+    function completeTopicQuest() {
+      state.mastered.add(curTopicIdx);
+      state.xp += 30;
+      state.coins += 15;
+      syncHud();
+      renderTopics();
+      logStudentActivity(`Mastered ${topics[curTopicIdx].name} (+30 XP)`, 'LAB');
+      notify(`Mastered ${topics[curTopicIdx].name}! +30 XP & +15 ◈`);
+    }
+
+    /* Live Function Plotter */
+    function evalPlot(fn, x) {
+      if (fn === 'quad') return { y: 0.25 * x * x - 1, dy: 0.5 * x };
+      if (fn === 'sin') return { y: 2 * Math.sin(x), dy: 2 * Math.cos(x) };
+      if (fn === 'cubic') return { y: 0.1 * x * x * x - 0.8 * x, dy: 0.3 * x * x - 0.8 };
+      return { y: 0.5 * Math.exp(0.5 * x), dy: 0.25 * Math.exp(0.5 * x) };
+    }
+    function drawPlotter() {
+      const fn = $('plotFn').value;
+      const x0 = +$('plotX').value;
+      $('plotXRead').textContent = x0.toFixed(2);
+      const res = evalPlot(fn, x0);
+      $('plotVal').textContent = res.y.toFixed(2);
+      $('plotSlope').textContent = res.dy.toFixed(2);
+
+      const c = $('plotCanvas'), ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#050b18';
+      ctx.fillRect(0, 0, c.width, c.height);
+      const ox = c.width / 2, oy = c.height / 2, sc = 55;
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(c.width, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, c.height); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      const step = x0 >= 0 ? 0.05 : -0.05;
+      for (let t = 0; (x0 >= 0 ? t <= x0 : t >= x0); t += step) {
+        ctx.lineTo(ox + t * sc, oy - evalPlot(fn, t).y * sc);
+      }
+      ctx.lineTo(ox + x0 * sc, oy);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#8b5cf6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= c.width; px += 3) {
+        const xv = (px - ox) / sc;
+        const py = oy - evalPlot(fn, xv).y * sc;
+        px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const x1 = x0 - 1.5, x2 = x0 + 1.5;
+      ctx.moveTo(ox + x1 * sc, oy - (res.y + res.dy * (x1 - x0)) * sc);
+      ctx.lineTo(ox + x2 * sc, oy - (res.y + res.dy * (x2 - x0)) * sc);
+      ctx.stroke();
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath();
+      ctx.arc(ox + x0 * sc, oy - res.y * sc, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* Real-World Simulators */
+    function runSims() {
+      const P = +$('simP').value, T = +$('simT').value;
+      $('simPVal').textContent = P.toLocaleString('en-IN');
+      $('simTVal').textContent = T;
+      $('simCompoundOut').textContent = '₹' + Math.round(P * Math.exp(0.12 * T)).toLocaleString('en-IN');
+
+      const vKmh = +$('simV').value, a = +$('simA').value;
+      $('simVVal').textContent = vKmh;
+      $('simAVal').textContent = a;
+      const vMs = vKmh / 3.6;
+      $('simBrakeOut').textContent = ((vMs * vMs) / (2 * a)).toFixed(1) + ' meters';
+
+      const prev = +$('simPrev').value / 100;
+      $('simPrevVal').textContent = (prev * 100).toFixed(1) + '%';
+      const tp = 0.99 * prev, fp = 0.01 * (1 - prev);
+      $('simBayesOut').textContent = ((tp / (tp + fp)) * 100).toFixed(1) + '%';
+    }
+
+    /* Arcade & 60s Blitz */
+    let synTokens = [];
+    function addSyn(tok) { synTokens.push(tok); $('synOut').textContent = synTokens.join(' '); }
+    function clearSyn() { synTokens = []; $('synOut').textContent = ''; $('synMsg').textContent = ''; }
+    function checkSyn() {
+      if (synTokens.join(' ') === '6x + cos(x)') {
+        state.xp += 35; syncHud();
+        logStudentActivity('Solved Equation Synthesizer: 6x + cos(x) (+35 XP)', 'ARCADE');
+        $('synMsg').textContent = '✓ Exact derivative synthesized: 6x + cos(x) (+35 XP)!';
+      } else {
+        $('synMsg').textContent = 'Try building: 6x + cos(x)';
+      }
+    }
+    function pickBug(line, el) {
+      if (line === 3) {
+        el.classList.add('!border-emerald-400', 'bg-emerald-500/15');
+        state.xp += 30; syncHud();
+        logStudentActivity('Spotted Chain Rule bug in Proof Bug-Hunter (+30 XP)', 'ARCADE');
+        $('bugMsg').textContent = '✓ Bug spotted! Chain rule requires × 2 → 6(2x + 1)² (+30 XP).';
+      } else {
+        $('bugMsg').textContent = 'Steps 1 & 2 are valid—check Line 3 for the missing inner derivative.';
+      }
+    }
+
+    const blitzPool = [
+      { q: 'Derivative of f(x) = x⁴ at x = 2?', opts: ['32', '16', '8', '24'], ans: 0 },
+      { q: 'Determinant of [[3, 1], [2, 4]]?', opts: ['10', '14', '6', '12'], ans: 0 },
+      { q: '∫ 2x dx from 0 to 3 equals?', opts: ['9', '6', '3', '18'], ans: 0 },
+      { q: 'Value of sin(π/2) + cos(0)?', opts: ['2', '1', '0', '-1'], ans: 0 }
+    ];
+    let blitzInt = null, blitzTime = 60, blitzCombo = 1, blitzIdx = 0;
+    function startBlitz() {
+      clearInterval(blitzInt);
+      blitzTime = 60; blitzCombo = 1; blitzIdx = 0;
+      $('blitzTimer').textContent = blitzTime;
+      $('blitzCombo').textContent = blitzCombo;
+      showBlitzQ();
+      blitzInt = setInterval(() => {
+        blitzTime--;
+        $('blitzTimer').textContent = blitzTime;
+        if (blitzTime <= 0) {
+          clearInterval(blitzInt);
+          $('blitzQ').textContent = '⏱️ Time up! Great speed drill.';
+          $('blitzOpts').innerHTML = '';
+        }
+      }, 1000);
+    }
+    function showBlitzQ() {
+      const item = blitzPool[blitzIdx % blitzPool.length];
+      $('blitzQ').textContent = item.q;
+      $('blitzOpts').innerHTML = item.opts.map((o, idx) => `
+        <button onclick="ansBlitz(${idx === item.ans})" class="p-3 rounded-xl bg-white/5 border border-white/10 hover:border-teal-400 text-left text-xs font-bold cursor-pointer">${o}</button>
+      `).join('');
+    }
+    function ansBlitz(ok) {
+      if (ok) {
+        const gain = 15 * blitzCombo;
+        state.xp += gain;
+        blitzCombo++;
+        syncHud();
+        notify(`Correct! +${gain} XP (Combo ×${blitzCombo})`);
+      } else {
+        blitzCombo = 1;
+        notify('Combo reset—keep going!');
+      }
+      $('blitzCombo').textContent = blitzCombo;
+      blitzIdx++;
+      showBlitzQ();
+    }
+
+    /* 7-Day Route with Interactive Day Checkoff */
+    function renderPlan() {
+      const mins = $('planMins').value;
+      const conf = $('planConf').value;
+      const schedule = [
+        ['Day 1', 'Funny Reels + Slope Warmup'],
+        ['Day 2', 'Differentiation & Chain Rule Lab'],
+        ['Day 3', 'Integral Area & Live Plotter'],
+        ['Day 4', 'Spaced Recall + Proof Bug-Hunter'],
+        ['Day 5', 'Matrices, Vectors & Eigenvalues'],
+        ['Day 6', 'Bayes Probability & ML Descent'],
+        ['Day 7', 'Calm Recap & Mastery Certificate']
+      ];
+      $('planGrid').innerHTML = schedule.map(([d, task], idx) => {
+        const done = state.completedDays.has(idx);
+        return `
+          <div onclick="togglePlanDay(${idx})" class="tile cursor-pointer ${done ? '!border-teal-400 bg-teal-400/10' : ''}">
+            <div class="flex justify-between text-[11px] font-extrabold text-teal-300">
+              <span>${d} ${done ? '✓' : ''}</span>
+              <span>${mins} min</span>
+            </div>
+            <div class="font-bold text-sm mt-1.5">${task}</div>
+            <p class="text-[11px] text-slate-400 mt-1">${conf === 'anxious' ? 'Guided visual steps + zero-penalty hints' : 'Active practice + real-world simulator'}</p>
+            <div class="mt-2 text-[10px] font-bold ${done ? 'text-teal-300' : 'text-slate-500'}">${done ? 'Completed (+20 XP)' : 'Click to mark complete'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    function togglePlanDay(idx) {
+      if (state.completedDays.has(idx)) state.completedDays.delete(idx);
+      else { state.completedDays.add(idx); state.xp += 20; syncHud(); notify(`Day ${idx + 1} completed! +20 XP`); }
+      renderPlan();
+    }
+
+    /* Rewards Exchange */
+    const perkList = [
+      { id: 'formula', icon: '📘', title: 'Formula & Concept Sheet Pass', cost: 40, desc: 'Clean summary sheet for Calculus, Matrices & ML formulas.' },
+      { id: 'print', icon: '🖨️', title: 'Campus Print & Notes Credit', cost: 60, desc: 'Print credit for revision notes and practice worksheets.' },
+      { id: 'doubt', icon: '🤝', title: 'Peer Doubt-Buster Slot', cost: 80, desc: '25-minute focused peer discussion for tough problem sets.' },
+      { id: 'lab', icon: '💻', title: 'Coding & Simulation Lab Slot', cost: 100, desc: 'Extra session to run Python math & ML visual models.' },
+      { id: 'mock', icon: '📝', title: 'Pro Max Boss Mock Pack', cost: 120, desc: 'Practice set covering Class 11–Graduation problem types.' },
+      { id: 'shield', icon: '🛡️', title: 'Streak & Double-XP Booster', cost: 50, desc: 'Protects your study streak and boosts your next quest.' }
+    ];
+    function renderRewards() {
+      $('rewardWallet').textContent = state.coins + ' ◈';
+      $('rewardsGrid').innerHTML = perkList.map(p => `
+        <div class="tile flex flex-col justify-between">
+          <div>
+            <div class="text-2xl">${p.icon}</div>
+            <div class="flex justify-between items-center mt-2">
+              <b class="text-sm">${p.title}</b>
+              <span class="px-2 py-0.5 rounded-full bg-teal-400/15 text-teal-300 text-[11px] font-bold">${p.cost} ◈</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5">${p.desc}</p>
+          </div>
+          <button onclick="redeemPerk('${p.id}')" class="btn ${state.coins >= p.cost ? 'teal' : 'ghost'} w-full mt-4">
+            ${state.coins >= p.cost ? 'Redeem Perk' : 'Need ' + (p.cost - state.coins) + ' more ◈'}
+          </button>
+        </div>
+      `).join('');
+
+      if (state.claimed.length) {
+        $('claimedList').innerHTML = state.claimed.map(c => `
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-white/5 border border-white/10">
+            <span><b>${c.title}</b></span>
+            <span class="mono text-teal-300">${c.code}</span>
+          </div>
+        `).join('');
+      }
+    }
+    function redeemPerk(id) {
+      const p = perkList.find(x => x.id === id);
+      if (state.coins < p.cost) { notify(`Earn ${p.cost - state.coins} more coins to redeem ${p.title}.`); return; }
+      state.coins -= p.cost;
+      const code = 'MTK-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      state.claimed.unshift({ title: p.title, code });
+      syncHud();
+      renderRewards();
+      $('vTitle').textContent = p.title;
+      $('vCode').textContent = code;
+      logStudentActivity(`Redeemed voucher: ${p.title} (${code})`, 'REWARD');
+      openModal('voucherModal');
+    }
+    function claimDailyDrop() {
+      if (state.dailyClaimed) { notify('Daily drop already claimed today!'); return; }
+      state.dailyClaimed = true;
+      state.coins += 25;
+      syncHud();
+      renderRewards();
+      notify('Claimed +25 Daily Math Coins!');
+    }
+
+    /* BroMath AI */
+    function quickAsk(txt) { $('chatInput').value = txt; sendChat(); }
+    function sendChat() {
+      const q = $('chatInput').value.trim();
+      if (!q) return;
+      $('chatLog').innerHTML += `<div class="p-3 rounded-xl bg-white/5 text-right"><b>You:</b> ${q}</div>`;
+      let reply = 'Break the problem into small visual steps: identify what is changing, check the core rule, and verify with a simple test value.';
+      const ql = q.toLowerCase();
+      if (ql.includes('chain')) reply = 'Chain Rule: Differentiate the outer function first (keeping the inside intact), then multiply by the derivative of the inside function.';
+      else if (ql.includes('eigen')) reply = 'Eigenvalues (λ) measure how much a matrix stretches space along special invariant directions (eigenvectors)—used in PCA, vibrations, and Google PageRank.';
+      else if (ql.includes('+ c') || ql.includes('integrat')) reply = 'Because the derivative of ANY constant is 0, integrating a derivative cannot recover the original constant—so we write + C to represent all possible vertical shifts.';
+      else if (ql.includes('study') || ql.includes('tip')) reply = 'Use 20-minute blocks: 5 mins watching a Funny Reel or Visual Lab, 10 mins solving 3 untimed problems, and 5 mins reviewing mistakes.';
+      $('chatLog').innerHTML += `<div class="p-3 rounded-xl bg-teal-400/10 border border-teal-400/25"><b>BroMath AI:</b> ${reply}</div>`;
+      $('chatInput').value = '';
+      $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    }
+
+    /* ==================== LIVE ANIMATED CONSTELLATION, AURORA & FLOATING MATH GLYPHS ==================== */
+    const cv = $('fx'), cx = cv.getContext('2d');
+    let stars = [], glyphs = [], phase = 0;
+    const mathSymbols = ['∫', '∑', 'π', 'λ', '∇', '∞', '∂', 'θ', 'Δ', '√'];
+    function resizeFx() {
+      cv.width = innerWidth;
+      cv.height = innerHeight;
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55
+      }));
+      glyphs = Array.from({ length: 22 }, (_, i) => ({
+        sym: mathSymbols[i % mathSymbols.length],
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        vy: -0.25 - Math.random() * 0.35,
+        size: 14 + Math.random() * 12,
+        drift: Math.random() * Math.PI * 2
+      }));
+    }
+    function loopFx() {
+      phase += 0.015;
+      cx.clearRect(0, 0, cv.width, cv.height);
+      const isOverview = !$('overviewPage').classList.contains('hidden');
+
+      // Dual flowing harmonic aurora waves
+      cx.strokeStyle = isOverview ? 'rgba(47, 93, 80, 0.14)' : 'rgba(139, 92, 246, 0.18)';
+      cx.lineWidth = 2.2;
+      cx.beginPath();
+      for (let x = 0; x <= cv.width; x += 18) {
+        const y = cv.height * 0.32 + Math.sin(x * 0.004 + phase) * 48;
+        x === 0 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+      }
+      cx.stroke();
+
+      cx.strokeStyle = isOverview ? 'rgba(139, 92, 246, 0.10)' : 'rgba(45, 212, 191, 0.14)';
+      cx.beginPath();
+      for (let x = 0; x <= cv.width; x += 18) {
+        const y = cv.height * 0.68 + Math.cos(x * 0.0035 - phase * 0.8) * 42;
+        x === 0 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+      }
+      cx.stroke();
+
+      // Floating animated math symbols
+      glyphs.forEach(g => {
+        g.y += g.vy;
+        g.drift += 0.02;
+        if (g.y < -30) { g.y = cv.height + 20; g.x = Math.random() * cv.width; }
+        cx.font = `700 ${g.size}px "Fraunces", serif`;
+        cx.fillStyle = isOverview ? 'rgba(47, 93, 80, 0.14)' : 'rgba(139, 92, 246, 0.22)';
+        cx.fillText(g.sym, g.x + Math.sin(g.drift) * 14, g.y);
+      });
+
+      // Connected neural / geometric constellation nodes
+      stars.forEach((s, i) => {
+        s.x += s.vx; s.y += s.vy;
+        if (s.x < 0 || s.x > cv.width) s.vx *= -1;
+        if (s.y < 0 || s.y > cv.height) s.vy *= -1;
+        cx.fillStyle = isOverview ? 'rgba(47, 93, 80, 0.25)' : 'rgba(139, 92, 246, 0.6)';
+        cx.beginPath(); cx.arc(s.x, s.y, 1.9, 0, Math.PI * 2); cx.fill();
+        for (let j = i + 1; j < stars.length; j++) {
+          const d = Math.hypot(s.x - stars[j].x, s.y - stars[j].y);
+          if (d < 120) {
+            cx.strokeStyle = isOverview
+              ? `rgba(47, 93, 80, ${(1 - d / 120) * 0.12})`
+              : `rgba(45, 212, 191, ${(1 - d / 120) * 0.2})`;
+            cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(stars[j].x, stars[j].y); cx.stroke();
+          }
+        }
+      });
+
+      requestAnimationFrame(loopFx);
+    }
+
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+    loopFx();
+    drawOverviewPreview();
+    animateReelCanvas();
+  </script>
+</body>
+</html>
